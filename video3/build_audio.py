@@ -95,15 +95,13 @@ def place(buf, x, at, amp):
 whoosh = load('../../video/audio/whoosh.mp3'); suspense = load('../../video/audio/suspense.mp3')
 for c in cuts:
     if c.get('cut') == 'warp' or c['kind'] == 'chapter': place(fx, whoosh, c['start'] - 0.1, 0.5)
-place(fx, suspense, 0.3, 0.4)
+place(fx, suspense, 0.3, 0.3)
 
-# ---------- narração grave
-narr = load('narr_deep.wav')
+# ---------- narração grave (Kokoro pm_alex, fala por fala)
 voice = np.zeros(N)
-OFF = 0.4
-hook_end = int(30.0 * SR)
-place(voice, narr[:hook_end] * np.minimum(1, (hook_end - np.arange(hook_end)) / (0.05 * SR)), OFF, 1.0)
-place(voice, narr[hook_end:], info['endNarrAt'] - 0.0, 1.0)
+for at, key in info['narr']:
+    place(voice, load('lines/' + key + '.wav'), at, 1.0)
+voice *= 0.5 / (np.percentile(np.abs(voice[voice != 0]), 99.5) + 1e-9)
 # ducking: abaixa a música onde há voz
 venv = np.abs(voice); venv = lp(venv, 3); venv = venv / (venv.max() + 1e-9)
 duck = 1 - 0.55 * np.clip(venv * 6, 0, 1)

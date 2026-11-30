@@ -9,6 +9,7 @@ html,body{margin:0;background:#000} canvas{display:block}
 <body>
 <canvas id="cv" width="1920" height="1080"></canvas>
 <script src="story.js"></script>
+<script src="narr.js"></script>
 <script>
 const W = 1920, H = 1080;
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
@@ -31,35 +32,32 @@ async function loadAll() {
 const TIMELINE = []; let T = 0;
 const add = s => { s.start = T; T += s.d; TIMELINE.push(s); return s; };
 const SUBS = [];
+window.NARR_PLACE = [];
 function buildTimeline() {
-  // gancho
-  for (let i = 0; i < HOOK.length; i++) {
-    const h = HOOK[i], st = h.t0 + NARR_OFFSET;
-    const nx = i + 1 < HOOK.length ? HOOK[i + 1].t0 + NARR_OFFSET : st + h.d;
-    const s = Object.assign({}, h); s.d = (i === 0 ? nx : nx - st); add(s);
-  }
-  HOOK_SUBS.forEach(([a, b, txt]) => SUBS.push([a + NARR_OFFSET, b + NARR_OFFSET + 0.25, txt]));
-  const nShots = CHAPTERS.reduce((a, c) => a + c.shots.length, 0);
-  const CARD = 3.5, ENDLEN = 27.5;
-  const D = (600 - T - CHAPTERS.length * CARD - ENDLEN) / nShots;
+  const LEAD = 0.45;
+  const say = (s, key, line, lead = LEAD) => { const st = s.start + lead; NARR_PLACE.push([st, key]); SUBS.push([st - 0.1, st + line[0] + 0.3, line[1]]); };
+  // gancho: um plano por fala
+  const hookShots = HOOK.filter(h => !h.title);
+  hookShots.forEach((h, i) => { const ln = NARR.hook[i]; const s = add(Object.assign({}, h, { d: ln[0] + (i === 0 ? 0.9 : 0.55) })); say(s, 'h' + String(i).padStart(2, '0'), ln, i === 0 ? 0.6 : 0.25); });
+  add(Object.assign({}, HOOK.find(h => h.title), { d: 7.2 }));
+  const CARD = 3.5, E = NARR.end;
+  const endLen = (0.7 + E[0][0] + 0.6) + (E[1][0] + 1.4) + Math.max(7.5, E[2][0] + 2.5) + (E[3][0] + 5.0);
+  const clips = NARR.shots.reduce((a, l) => a + l[0], 0), nShots = NARR.shots.length;
+  const pad = (600 - T - CHAPTERS.length * CARD - endLen - clips) / nShots;
   let k = 0;
   CHAPTERS.forEach(ch => {
     add({ chapter: ch, d: CARD, img: ch.shots[0][0], cut: 'warp' });
     ch.shots.forEach(([img, txt, o], j) => {
-      const modes = ['pan', 'zoom', 'fit'];
-      const s = add(Object.assign({ img, d: D, mode: modes[k % 3], dir: rnd(k * 3.1) > .5 ? 1 : -1, cut: j === 0 ? 'flash' : 'dissolve', k }, o || {}));
-      SUBS.push([s.start + 0.3, s.start + D - 0.3, txt]);
+      const modes = ['pan', 'zoom', 'fit'], ln = NARR.shots[k];
+      const s = add(Object.assign({ img, d: ln[0] + pad, mode: modes[k % 3], dir: rnd(k * 3.1) > .5 ? 1 : -1, cut: j === 0 ? 'flash' : 'dissolve', k }, o || {}));
+      say(s, 's' + String(k).padStart(2, '0'), ln, Math.min(0.9, pad * 0.35));
       k++;
     });
   });
-  // final narrado
-  const e1 = add({ img: 2, d: 5.9, mode: 'zoom', z: [1.6, 1.0], cut: 'warp', endNarr: true });
-  const e2 = add({ img: 1, d: 5.2, mode: 'zoom', z: [1.0, 1.3], cut: 'dissolve' });
-  const off = e1.start + 0.8 - 30.0; // posição do trecho final da narração
-  END_SUBS.forEach(([a, b, txt]) => SUBS.push([a + off, b + off + 0.3, txt]));
-  window.END_NARR_AT = e1.start + 0.8;
-  add({ fact: true, img: 7, d: 7.5, cut: 'dissolve' });
-  add({ cta: true, img: 6, d: 600 - T, cut: 'dissolve' });
+  const e1 = add({ img: 2, d: 0.7 + E[0][0] + 0.6, mode: 'zoom', z: [1.6, 1.0], cut: 'warp' }); say(e1, 'e00', E[0], 0.7);
+  const e2 = add({ img: 1, d: E[1][0] + 1.4, mode: 'zoom', z: [1.0, 1.3], cut: 'dissolve' }); say(e2, 'e01', E[1], 0.5);
+  const f = add({ fact: true, img: 7, d: Math.max(7.5, E[2][0] + 2.5), cut: 'dissolve' }); NARR_PLACE.push([f.start + 1.2, 'e02']);
+  const c = add({ cta: true, img: 6, d: 600 - T, cut: 'dissolve' }); NARR_PLACE.push([c.start + 1.0, 'e03']);
 }
 
 // ---------- desenho de um plano de imagem
@@ -264,7 +262,7 @@ window.renderFrame = function (t) {
   ctx.save(); ctx.globalAlpha = 0.6; ctx.font = '22px InterB'; ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillStyle = '#fff';
   ctx.fillText('FICÇÃO CIENTÍFICA • IMAGENS GERADAS POR IA', W - 40, 34); ctx.restore();
 };
-window.getInfo = () => ({ total: T, endNarrAt: window.END_NARR_AT, cuts: TIMELINE.map(s => ({ start: s.start, d: s.d, kind: s.title ? 'title' : s.chapter ? 'chapter' : s.fact ? 'fact' : s.cta ? 'cta' : 'shot', cut: s.cut, fx: s.fx || [] })) });
+window.getInfo = () => ({ total: T, narr: NARR_PLACE, cuts: TIMELINE.map(s => ({ start: s.start, d: s.d, kind: s.title ? 'title' : s.chapter ? 'chapter' : s.fact ? 'fact' : s.cta ? 'cta' : 'shot', cut: s.cut, fx: s.fx || [] })) });
 loadAll().then(() => { buildTimeline(); window.READY = true; renderFrame(+(location.hash.slice(1) || 0)); });
 </script>
 </body></html>

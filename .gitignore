@@ -3,3 +3,5 @@ node_modules
 */audio/*.wav
 video3/out/*.mp4
 video3/render.log
+video3/tts/
+video3/audio/lines/
