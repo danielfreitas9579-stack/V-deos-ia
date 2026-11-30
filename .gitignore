@@ -1,4 +1,3 @@
-node_modules/
-video/node_modules/
-video/audio/*.raw
-video/audio/*.wav
+node_modules
+*/audio/*.raw
+*/audio/*.wav
