@@ -1,3 +1,5 @@
 node_modules
 */audio/*.raw
 */audio/*.wav
+video3/out/*.mp4
+video3/render.log
