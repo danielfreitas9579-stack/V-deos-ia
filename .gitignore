@@ -5,3 +5,6 @@ video3/out/*.mp4
 video3/render.log
 video3/tts/
 video3/audio/lines/
+video4/audio/lines/
+video4/out/*.mp4
+video4/render.log
