@@ -8,3 +8,6 @@ video3/audio/lines/
 video4/audio/lines/
 video4/out/*.mp4
 video4/render.log
+video5/audio/lines/
+video5/out/*.mp4
+video5/render.log
