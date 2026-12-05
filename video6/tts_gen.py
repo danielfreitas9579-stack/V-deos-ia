@@ -24,11 +24,11 @@ LINES = [
     ('l15', 'E você? O que faria nas suas últimas vinte e quatro horas? Comenta aí!', 1.1),
 ]
 k = Kokoro(os.path.join(D, 'tts', 'kokoro-v1.0.onnx'), os.path.join(D, 'tts', 'voices-v1.0.bin'))
-CHAIN = "asetrate=24000*0.88,aresample=44100,atempo=1.1364,equalizer=f=120:t=q:w=1:g=4,equalizer=f=3200:t=q:w=1:g=3,acompressor=threshold=-18dB:ratio=3:attack=5:release=80,aecho=0.85:0.55:40|80:0.14|0.07"
+CHAIN = "asetrate=24000*1.2,aresample=44100,atempo=0.8333,highpass=f=90,equalizer=f=3000:t=q:w=1:g=4,acompressor=threshold=-20dB:ratio=4:attack=5:release=80,volume=2.0"
 res = {}
 for key, text, sp in LINES:
     out = os.path.join(OUT, key + '.wav'); raw = os.path.join(OUT, key + '_raw.wav')
-    s, sr = k.create(text.lstrip('.'), voice='pm_santa', speed=min(1.45, sp * 1.27), lang='pt-br')
+    s, sr = k.create(text.lstrip('.'), voice='pm_alex', speed=min(1.45, sp * 1.27), lang='pt-br')
     thr = 0.01 * np.abs(s).max(); idx = np.where(np.abs(s) > thr)[0]
     s = s[max(0, idx[0] - 400): idx[-1] + 800]
     sf.write(raw, s, sr)

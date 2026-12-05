@@ -47,7 +47,7 @@ ev_list += [('suspense', 0.05, 0.4), ('pop', cuts[0] + 0.5, 0.3), ('gavel', cuts
             ('suspense', cuts[9], 0.55), ('suspense', cuts[11], 0.45), ('gavel', cuts[17] + 0.4, 0.6), ('suspense', cuts[17], 0.4),
             ('party', cuts[18] + 0.3, 0.3), ('pop', cuts[18] + 0.5, 0.3), ('party', cuts[20], 0.32), ('party', cuts[20] + 2.0, 0.25),
             ('pop', cuts[21] + 0.15, 0.25), ('pop', cuts[21] + 0.3, 0.25), ('bark', cuts[19] + 0.5, 0.15)]
-inputs = ['-i', os.path.join(A, 'narr.wav')]; fil = ['[0:a]volume=1.0[n]']; labels = ['[n]']; idx = {}
+inputs = ['-i', os.path.join(A, 'narr.wav')]; fil = ['[0:a]volume=1.6[n]']; labels = ['[n]']; idx = {}
 def add(name, at, vol, loop=None):
     if name not in idx: idx[name] = len(idx) + 1; inputs.extend(['-i', os.path.join(A, name + '.mp3')])
     k = len(labels); ms = int(at * 1000); ch = f'[{idx[name]}:a]'
