@@ -1,0 +1,82 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Luckiest; src: url(fonts/luckiest.woff2); }
+html,body{margin:0;background:#000}
+canvas{display:block}
+</style></head>
+<body>
+<canvas id="cv" width="1080" height="1920"></canvas>
+<script src="timing.js"></script>
+<script src="envelope.js"></script>
+<script src="engine.js"></script>
+<script src="sticks.js"></script>
+<script src="timeline.js"></script>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+// tempos de início
+let acc = 0; SC.forEach(s => { s.t0 = acc; acc += s.d; });
+const TOTAL = acc;
+
+function caption(c, segs, lt, size = 96) {
+  if (!segs || !segs.length) return;
+  // quebra em palavras com destaque
+  const words = [];
+  segs.forEach(([txt, key, at]) => { const a = typeof at === 'string' ? EV[at] : (at || 0); txt.toUpperCase().split(' ').forEach(w => w && words.push({ w, key, at: a })); });
+  c.font = `${size}px Luckiest`;
+  const maxW = 960, space = size * 0.28;
+  const lines = [[]]; let lw = 0;
+  words.forEach(o => {
+    o.width = c.measureText(o.w).width;
+    if (lw + o.width > maxW && lines[lines.length - 1].length) { lines.push([]); lw = 0; }
+    lines[lines.length - 1].push(o); lw += o.width + space;
+  });
+  const lh = size * 1.12, baseY = 1690 - (lines.length - 1) * lh / 2;
+  let idx = 0;
+  lines.forEach((ln, li) => {
+    const tw = ln.reduce((a, o) => a + o.width, 0) + space * (ln.length - 1);
+    let x = 540 - tw / 2;
+    ln.forEach(o => {
+      const dl = Math.max(idx * 0.06, o.at); const s = o.key ? pop(lt - dl, 0.2) : clamp(pop(lt - dl, 0.12), 0, 1.15);
+      if (s > 0) {
+        c.save(); c.translate(x + o.width / 2, baseY + li * lh); c.scale(s, s);
+        outlined(c, o.w, 0, 0, size, o.key ? '#ffd400' : '#fff', INK, size * 0.26);
+        c.restore();
+      }
+      x += o.width + space; idx++;
+    });
+  });
+}
+
+window.renderFrame = function (t) {
+  t = clamp(t, 0, TOTAL - 1e-4);
+  let s = SC.find(x => t >= x.t0 && t < x.t0 + x.d) || SC[SC.length - 1];
+  const lt = t - s.t0;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  ctx.save();
+  const sh = s.shake ? s.shake(lt) : 0;
+  if (sh) ctx.translate((rnd(t * 97) - 0.5) * 44 * sh, (rnd(t * 131 + 3) - 0.5) * 44 * sh);
+  // zoom lento entrando em toda cena
+  const z = 1.0 + 0.12 * (lt / s.d) + (s.pp ? 0.08 : 0);
+  ctx.translate(540, 960); ctx.scale(z, z); ctx.translate(-540, -960);
+  s.draw(ctx, lt, t, s.d);
+  ctx.restore();
+  ctx.save();
+  if (sh) ctx.translate((rnd(t * 57) - 0.5) * 20 * sh, (rnd(t * 77) - 0.5) * 20 * sh);
+  if (s.over) s.over(ctx, lt, s.d, t);
+  ctx.restore();
+  caption(ctx, s.cap, lt, s.capSize || 96);
+  // rótulo de sátira
+  ctx.save(); ctx.globalAlpha = 0.85;
+  ctx.fillStyle = 'rgba(0,0,0,0.55)'; rr(ctx, 24, 24, 400, 54, 27); ctx.fill();
+  ctx.font = '34px Luckiest'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff';
+  ctx.fillText('FICÇÃO • FEITO COM IA', 44, 54); ctx.restore();
+  // flash branco de 0,1s em cada corte
+  if (lt < 0.1 && s.t0 > 0) { ctx.fillStyle = `rgba(255,255,255,${1 - lt / 0.1})`; ctx.fillRect(0, 0, W, H); }
+  if (s.subcuts) s.subcuts().forEach(sc => { const d = lt - sc; if (d >= 0 && d < 0.1) { ctx.fillStyle = `rgba(255,255,255,${1 - d / 0.1})`; ctx.fillRect(0, 0, W, H); } });
+};
+window.getInfo = () => ({ total: TOTAL, scenes: SC.map(s => [s.t0, s.d]) });
+document.fonts.load('100px Luckiest').then(() => { window.READY = true; renderFrame(+(location.hash.slice(1) || 0)); });
+</script>
+</body></html>
