@@ -1,0 +1,24 @@
+PIXELÂNDIA — COMO COLOCAR AS PESSOAS NA CIDADE
+
+1) Poste o episódio 1 (out/pixelandia-ep1.mp4).
+
+2) Depois de algumas horas, abra os comentários e anote:
+   - o NOME da pessoa
+   - a PROFISSÃO que ela escolheu
+   - se ela SEGUE o perfil (só entra quem segue)
+   Os 10 primeiros, na ordem dos comentários, são os FUNDADORES (ganham coroa).
+   Conte também os votos: ESCOLA x PREFEITURA.
+
+3) Me mande aqui no chat assim:
+      Ana - padeira
+      Lucas - bombeiro
+      Bia - médica
+      ...
+      Votos: escola 120, prefeitura 85
+
+4) Eu coloco os nomes no arquivo moradores.js e gero o EPISÓDIO 2:
+   cada pessoa ganha uma casinha com o nome dela em cima, os fundadores
+   aparecem com coroa, e a construção mais votada é construída no centro.
+
+Cada novo episódio continua do ponto em que o anterior parou
+(as casas antigas continuam lá, as novas vão aparecendo ao redor).
