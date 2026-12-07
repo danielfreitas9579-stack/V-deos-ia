@@ -40,3 +40,5 @@ video14/out/*.mp4
 video14/render.log
 video16/audio/*.wav
 video16/audio/lines/
+video17/audio/*.wav
+video17/audio/lines/
