@@ -3,9 +3,9 @@ import json, os, subprocess
 import numpy as np, soundfile as sf
 D = os.path.dirname(os.path.abspath(__file__)); A = os.path.join(D, 'audio')
 L = json.load(open(os.path.join(D, 'lines.json')))
-PLAN = [('l00', .5), ('l01', .5), ('l02', .9), ('l03', .8), ('l04', 1.2), ('l05', .8), ('l06', .5), ('vo1', 1.4),
-        ('l07', .9), ('l08', .9), ('l09', .6), ('l10', 1.2), ('l11', .8), ('l12', 3.0)]
-LEAD = 0.25
+PLAN = [('l00', .35), ('l01', .35), ('l02', .7), ('l03', .6), ('l04', .9), ('l05', .6), ('l06', .4), ('vo1', 1.1),
+        ('l07', .7), ('l08', .7), ('l09', .45), ('l10', .9), ('l11', .6), ('l12', 2.4)]
+LEAD = 0.2
 durs, narr, t = [], [], 0.0
 for key, gap in PLAN:
     d = LEAD + L[key] + gap; narr.append([round(t + LEAD, 3), key]); durs.append(round(d, 3)); t += d
@@ -78,7 +78,7 @@ for i, (at, key) in enumerate(narr):
 g = ';'.join(fil) + ';' + ''.join(labels) + f'amix=inputs={len(labels)}:normalize=0,apad,atrim=0:{TOTAL:.3f}[o]'
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *inputs, '-filter_complex', g, '-map', '[o]', '-ar', '44100', os.path.join(A, 'narr.wav')], check=True)
 
-EVS = [('typing.mp3', C[3] + 0.4, 0.3), ('typing.mp3', C[3] + 2.8, 0.25), ('whoosh.mp3', C[3] + 4.6, 0.15), ('ding.mp3', C[7] + 0.15, 0.3),
+EVS = [('typing.mp3', C[3] + 0.4, 0.3), ('typing.mp3', C[3] + 2.5, 0.25), ('whoosh.mp3', C[3] + 4.3, 0.15), ('ding.mp3', C[7] + 0.15, 0.3),
        ('heart.wav', C[7] + 1.2, 0.6), ('heart.wav', C[11] + 0.4, 0.6), ('heart.wav', C[11] + 1.4, 0.5), ('heart.wav', C[11] + 2.4, 0.4)]
 inputs = ['-i', os.path.join(A, 'narr.wav'), '-i', os.path.join(A, 'music.wav'), '-i', os.path.join(A, 'rain.wav')]
 fil = ['[0:a]volume=1.6[n]', '[1:a]volume=0.8[m]',

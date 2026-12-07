@@ -285,7 +285,7 @@ function dawnRoom(c, t, k) {
   c.save(); c.globalCompositeOperation = 'lighter'; const lg = c.createRadialGradient(780, 860, 20, 780, 1100, 900); lg.addColorStop(0, `rgba(255,170,110,${0.35 * k})`); lg.addColorStop(1, 'rgba(255,150,90,0)'); c.fillStyle = lg; c.fillRect(-100, -100, W + 200, H + 200); c.restore();
 }
 const LONG = 'Bom dia! Dormiu bem? Ouvi uma música hoje que me lembrou muito você, queria te mostrar. Se quiser, a gente podia sair no sábado...';
-const DRAFTS = [['Oi sumida kkk', 0.3, 1.1, 1.5], ['Oi! Tava pensando em você...', 1.6, 2.7, 3.1], [LONG, 3.2, 4.6, 99]];
+const DRAFTS = [['Oi sumida kkk', 0.3, 1.0, 1.35], ['Oi! Tava pensando em você...', 1.45, 2.4, 2.75], [LONG, 2.85, 4.1, 99]];
 SC.push(
   { // 3 escreve e apaga
     fy: 1150, zv: 0.04,
@@ -293,8 +293,8 @@ SC.push(
       chat(c, lt, t, (c, x, y, w, h) => {
         let txt = '';
         DRAFTS.forEach(([d, a, b, e]) => { if (lt >= a && lt < e) { if (lt < b) txt = d.slice(0, Math.floor(d.length * (lt - a) / (b - a))); else if (lt < e - 0.0 && e < 99) txt = d.slice(0, Math.max(0, Math.floor(d.length * (1 - (lt - b) / (e - b))))); else txt = d; } });
-        const sent = lt > 4.9;
-        if (sent) { const q = easeOut(prog(lt, 4.9, 5.3)); bubble(c, LONG, x + w - 30, lerp(y + h - 420, y + 220, q), 560, true); }
+        const sent = lt > 4.35;
+        if (sent) { const q = easeOut(prog(lt, 4.35, 4.75)); bubble(c, LONG, x + w - 30, lerp(y + h - 420, y + 220, q), 560, true); }
         rr(c, x + 24, y + h - 300, w - 48, 250, 30); c.fillStyle = '#1b222c'; c.fill();
         c.font = '36px Inter'; c.fillStyle = '#e8ebf0'; c.textAlign = 'left'; c.textBaseline = 'top';
         const ls = wrapT(c, sent ? '' : txt, w - 190); ls.slice(-4).forEach((l, i) => c.fillText(l, x + 56, y + h - 274 + i * 48));
@@ -310,8 +310,8 @@ SC.push(
       chat(c, lt, t, (c, x, y, w, h) => {
         const bh = bubble(c, LONG, x + w - 30, y + 220, 560, true);
         const v = lt > 1.3; statusLine(c, x + w - 34, y + 230 + bh, v ? '✓✓ Visualizado' : '✓✓ Entregue', v);
-        if (lt > 2.0 && lt < 2.9) { rr(c, x + 30, y + 300 + bh, 130, 70, 35); c.fillStyle = '#2b3240'; c.fill(); for (let k = 0; k < 3; k++) { c.fillStyle = `rgba(220,225,235,${0.4 + 0.6 * Math.abs(Math.sin(t * 6 + k))})`; c.beginPath(); c.arc(x + 65 + k * 30, y + 335 + bh, 9, 0, 7); c.fill(); } }
-      }, lt > 2.0 && lt < 2.9 ? 'digitando...' : 'online');
+        if (lt > 1.8 && lt < 2.6) { rr(c, x + 30, y + 300 + bh, 130, 70, 35); c.fillStyle = '#2b3240'; c.fill(); for (let k = 0; k < 3; k++) { c.fillStyle = `rgba(220,225,235,${0.4 + 0.6 * Math.abs(Math.sin(t * 6 + k))})`; c.beginPath(); c.arc(x + 65 + k * 30, y + 335 + bh, 9, 0, 7); c.fill(); } }
+      }, lt > 1.8 && lt < 2.6 ? 'digitando...' : 'online');
     },
     pages: P(4, ['*ENTREGUE*.', '*VISUALIZADO*.', 'E *NADA*.']),
   },

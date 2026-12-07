@@ -31,7 +31,7 @@ k = Kokoro(os.path.join(D, 'tts', 'kokoro-v1.0.onnx'), os.path.join(D, 'tts', 'v
 res = {}
 for key, text, sp, who in LINES:
     out = os.path.join(OUT, key + '.wav'); raw = os.path.join(OUT, key + '_raw.wav')
-    s, sr = k.create(text, voice=VOICE[who], speed=sp * 0.92, lang='pt-br')
+    s, sr = k.create(text, voice=VOICE[who], speed=sp * 1.0, lang='pt-br')
     thr = 0.01 * np.abs(s).max(); idx = np.where(np.abs(s) > thr)[0]
     s = s[max(0, idx[0] - 400): idx[-1] + 800]
     sf.write(raw, s, sr)
