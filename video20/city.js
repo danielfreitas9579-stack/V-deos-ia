@@ -1,4 +1,4 @@
-// PIXELÂNDIA — ilha em pixel art (vista aérea), gerada de forma determinística.
+// ALDEIA NINJA — ilha em pixel art (vista aérea), gerada de forma determinística.
 // Mundo em "pixels de mundo" (WW x WH); cada morador vira uma casinha num lote.
 const WW = 320, WH = 568;
 const PIX = (() => {
@@ -41,8 +41,8 @@ const PIX = (() => {
   const trees = [];
   for (let y = 4; y < WH - 4; y += 4) for (let x = 4; x < WW - 4; x += 4) {
     const jx = x + Math.floor(h2(x, y, 5) * 3) - 1, jy = y + Math.floor(h2(x, y, 6) * 3) - 1, i = jy * WW + jx, t = T[i];
-    if (t === 7 && h2(x, y, 7) > 0.18) trees.push([jx, jy, h2(x, y, 8) > 0.5 ? 1 : 0]);
-    else if ((t === 5 || t === 6) && h2(x, y, 9) > 0.93) trees.push([jx, jy, 2]);
+    if (t === 7 && h2(x, y, 7) > 0.18) trees.push([jx, jy, FOR[i] < 0.6 ? 4 : (h2(x, y, 8) > 0.5 ? 1 : 0)]);
+    else if ((t === 5 || t === 6) && h2(x, y, 9) > 0.95) trees.push([jx, jy, 3]);
     else if (t === 8 && h2(x, y, 10) > 0.6) trees.push([jx, jy, 1]);
   }
   // lotes para moradores: perto do centro da ilha, em grama aberta, do centro para fora
@@ -74,25 +74,31 @@ const PIX = (() => {
   }
   function px(c, x, y, col, w = 1, h = 1) { c.fillStyle = col; c.fillRect(x, y, w, h); }
   function tree(c, x, y, kind) {
-    if (kind === 2) { px(c, x - 1, y + 1, 'rgba(20,50,20,0.45)', 4, 3); px(c, x - 1, y - 1, '#3d8a33', 3, 3); px(c, x, y - 2, '#3d8a33'); px(c, x, y - 1, '#5fb048'); return; }
+    if (kind === 3) { // cerejeira
+      px(c, x - 1, y + 1, 'rgba(60,20,40,0.35)', 5, 4);
+      px(c, x - 2, y - 1, '#d9709a', 5, 3); px(c, x - 1, y - 2, '#d9709a', 3, 5); px(c, x - 1, y - 1, '#f2a6c4', 3, 2); px(c, x, y - 2, '#f2a6c4'); px(c, x - 1, y - 1, '#ffd6e6'); return;
+    }
+    if (kind === 4) { // bambu
+      px(c, x, y + 1, 'rgba(15,40,15,0.4)', 3, 2); px(c, x - 1, y - 2, '#7fbf3f', 1, 4); px(c, x + 1, y - 3, '#8fd04a', 1, 5); px(c, x, y - 1, '#5e9e2e', 1, 3); px(c, x - 2, y - 2, '#a6e05a'); px(c, x + 2, y - 3, '#a6e05a'); return;
+    }
     px(c, x - 1, y + 1, 'rgba(15,40,15,0.5)', 5, 4);
-    const dark = kind ? '#2c6a2a' : '#347a2e', mid = kind ? '#3c8634' : '#46943a', hi = '#6cbf55';
+    const dark = kind ? '#24572a' : '#2c6a2e', mid = kind ? '#2f7034' : '#3a8238', hi = '#5aa84e';
     px(c, x - 2, y - 1, dark, 5, 3); px(c, x - 1, y - 2, dark, 3, 5); px(c, x - 1, y - 1, mid, 3, 2); px(c, x, y - 2, mid); px(c, x - 1, y - 1, hi);
   }
-  const ROOFS = ['#d9453b', '#e0812f', '#3f7fd6', '#8a4fc8', '#2fa37a', '#d94d8a', '#e2b62f', '#5a6b8a'];
+  const ROOFS = ['#3d4a6b', '#8a2e2e', '#2f4f4f', '#5a3d6b', '#6b4a2e', '#a33c2c', '#2e5a7a', '#4a4a4a'];
   function hashName(s) { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; }
   function house(c, x, y, name, s = 1, t = 0) {
     const roof = ROOFS[hashName(name) % ROOFS.length];
     c.save(); c.translate(x, y); if (s !== 1) c.scale(s, s);
-    px(c, -5, -4, '#c9a46a', 11, 10); // terreninho
+    px(c, -5, -4, '#b89a6a', 11, 10); // terreninho de terra batida
     px(c, -3, -1, 'rgba(0,0,0,0.3)', 8, 6);
-    px(c, -4, -2, '#f2e6d0', 7, 5); px(c, -1, 1, '#7a4a2a', 1, 2); px(c, -3, 0, '#8fd0ff'); px(c, 1, 0, '#8fd0ff');
-    px(c, -5, -4, roof, 9, 3); px(c, -4, -5, roof, 7, 1); px(c, -5, -2, 'rgba(0,0,0,0.25)', 9, 1);
-    // morador (caminha um pouquinho na frente da casa)
+    px(c, -4, -2, '#efe6d2', 7, 5); px(c, -4, -2, '#5a3a22', 1, 5); px(c, 2, -2, '#5a3a22', 1, 5); px(c, -1, 1, '#5a3a22', 2, 2); px(c, -3, 0, '#f7f0dc'); px(c, 1, 0, '#f7f0dc');
+    px(c, -5, -4, roof, 9, 2); px(c, -6, -4, roof); px(c, 3, -4, roof); px(c, -6, -5, roof); px(c, 4, -5, roof); px(c, -3, -5, roof, 5, 1); px(c, -5, -2, 'rgba(0,0,0,0.3)', 9, 1);
     const wx = Math.round(Math.sin(t * 1.5 + hashName(name)) * 2);
-    px(c, 2 + wx, 3, '#2a2a33'); px(c, 2 + wx, 2, '#f1c27d');
+    px(c, 2 + wx, 3, '#1e1e26'); px(c, 2 + wx, 2, '#1e1e26'); px(c, 2 + wx, 2, '#f1c27d'); // ninja de roupa escura
     c.restore();
   }
+  function torii(c, x, y) { px(c, x - 1, y - 8, '#c0392b', 1, 9); px(c, x + 6, y - 8, '#c0392b', 1, 9); px(c, x - 3, y - 9, '#c0392b', 12, 1); px(c, x - 2, y - 10, '#1e1e26', 10, 1); px(c, x - 1, y - 6, '#c0392b', 8, 1); px(c, x - 1, y + 1, 'rgba(0,0,0,0.3)', 9, 1); }
   function boat(c, x, y) { px(c, x - 3, y, '#7a4a2a', 7, 2); px(c, x - 2, y + 2, '#5a3820', 5, 1); px(c, x, y - 4, '#f4f4f4', 1, 4); px(c, x + 1, y - 3, '#f4f4f4', 2, 2); px(c, x - 5, y + 1, '#c4e9f6', 2, 1); }
   function bird(c, x, y, t) { const f = Math.floor(t * 6) % 2; px(c, x, y, '#222'); px(c, x - 1, y - f, '#222'); px(c, x + 1, y - f, '#222'); }
   function cloud(c, x, y, s) { c.fillStyle = 'rgba(10,30,40,0.18)'; c.beginPath(); c.ellipse(x + 10, y + 16, 22 * s, 9 * s, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,0.55)'; [[0, 0, 14], [12, -4, 12], [24, 0, 11], [10, 4, 14]].forEach(([dx, dy, r]) => { c.beginPath(); c.arc(x + dx * s, y + dy * s, r * s, 0, 7); c.fill(); }); }
@@ -103,12 +109,14 @@ const PIX = (() => {
     const used = residents.map((_, i) => lotSet[i]).filter(Boolean);
     // cais na praia sul
     px(c, 150, 500, '#8a5a34', 4, 18); for (let k = 0; k < 6; k++) px(c, 149, 502 + k * 3, '#6b4428', 6, 1);
+    torii(c, 149, 496);
     trees.forEach(([x, y, k]) => { if (used.some(([lx, ly]) => Math.abs(x - lx) < 8 && Math.abs(y - ly) < 8)) return; tree(c, x, y, k); });
     residents.forEach((n, i) => { const l = lotSet[i]; if (!l) return; const born = opts.born ? opts.born(i) : 1; if (born <= 0) return; house(c, l[0], l[1], n, born, t); });
     // barco, pássaros e nuvens
     const bt = t * 4; boat(c, Math.round(250 - (bt % 200)), 520 + Math.round(Math.sin(t) * 1));
     for (let k = 0; k < 4; k++) bird(c, Math.round((t * 14 + k * 70) % (WW + 40)) - 20, 120 + k * 9 + Math.round(Math.sin(t * 2 + k) * 2), t + k);
     for (let k = 0; k < 4; k++) cloud(c, ((t * 6 + k * 110) % (WW + 120)) - 60, 60 + k * 130, 0.9 + (k % 2) * 0.3);
+    c.fillStyle = 'rgba(255,150,90,0.07)'; c.fillRect(0, 0, WW, WH); // luz de fim de tarde
   }
   return { drawWorld, lots: lotSet, T, house, hashName };
 })();
