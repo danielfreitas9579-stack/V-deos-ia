@@ -81,7 +81,7 @@ subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *inputs, '-filter_complex'
 EVS = [('typing.mp3', C[3] + 0.4, 0.3), ('typing.mp3', C[3] + 2.5, 0.25), ('whoosh.mp3', C[3] + 4.3, 0.15), ('ding.mp3', C[7] + 0.15, 0.3),
        ('heart.wav', C[7] + 1.2, 0.6), ('heart.wav', C[11] + 0.4, 0.6), ('heart.wav', C[11] + 1.4, 0.5), ('heart.wav', C[11] + 2.4, 0.4)]
 inputs = ['-i', os.path.join(A, 'narr.wav'), '-i', os.path.join(A, 'music.wav'), '-i', os.path.join(A, 'rain.wav')]
-fil = ['[0:a]volume=1.6[n]', '[1:a]volume=0.8[m]',
+fil = ['[0:a]volume=1.6[n]', '[1:a]volume=0[m]',
        f"[2:a]volume='if(between(t,{C[9]:.2f},{C[12]:.2f}),0.5,0)':eval=frame,afade=t=in:st={C[9]:.2f}:d=1[r]"]
 labels = ['[n]', '[m]', '[r]']
 for k, (f, at, v) in enumerate(EVS):
