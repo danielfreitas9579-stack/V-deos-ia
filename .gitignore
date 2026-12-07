@@ -48,3 +48,6 @@ video19/audio/*.wav
 video19/audio/lines/
 video20/audio/*.wav
 video20/audio/lines/
+video21/audio/*.wav
+video21/audio/lines/
+video21/render.log
