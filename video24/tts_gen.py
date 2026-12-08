@@ -26,7 +26,7 @@ LINES = {
     'l04': [('E a votação deu...', 0.35, None), ('hospital!', 0.2, 'esc'), ('Quatro a um.', 0, None)],
     'l05': [('Agora Clarissi, Caetano e Lélson...', 0.15, None), ('já têm onde trabalhar!', 0, None)],
     'l06': [('Mas a Akatsuki...', 0.3, None), ('continua de olho.', 0, None)],
-    'l07': [('E agora, nova votação!', 0.25, None), ('Ataque da dez caudas...', 0.35, 'm'), ('ou um parque?', 0, 'h')],
+    'l07': [('E agora, nova votação!', 0.25, None), ('Um parque...', 0.35, 'm'), ('ou o centro da ANBU... no subsolo?', 0, 'h')],
     'l08': [('Quer a sua casa?', 0.1, None), ('Segue e comenta o seu nome!', 0, None)],
 }
 res, marks = {}, {}
