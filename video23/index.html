@@ -30,7 +30,7 @@ const TOWN = (() => { let x = 0, y = 0; for (let i = 0; i < NR; i++) { x += LOTS
 // câmera: [tempo, cx, cy, largura, duração da transição]
 const KF = [[0, 160, 284, 320, 1], [1.6, 160, 284, 300, 1.4], [C[1], TOWN[0], TOWN[1], 170, 1.4]];
 for (let i = 0; i < NR; i++) KF.push([C[2 + i], LOTS[i][0], LOTS[i][1] + 6, i === 0 ? 92 : 104, 0.8]);
-KF.push([C[SI('l03')], TOWN[0], TOWN[1], 210, 1.2], [C[SI('l05')], SCH[0], SCH[1] + 4, 116, 1.2], [C[SI('l06')], TOWN[0], TOWN[1], 170, 1.2], [C[SI('l07')], 160, 300, 300, 1.4]);
+KF.push([C[SI('l03')], TOWN[0], TOWN[1], 210, 1.2], [C[SI('l05')], SCH[0], SCH[1] + 4, 116, 1.2], [C[SI('l06')], TOWN[0], TOWN[1], 170, 1.2], [C[SI('l08')], TOWN[0], TOWN[1] - 10, 200, 1.2], [C[SI('l07')], 160, 300, 300, 1.4]);
 function cam(t) {
   let i = 0; for (let k = 0; k < KF.length; k++) if (KF[k][0] <= t) i = k;
   const a = KF[Math.max(0, i - 1)], b = KF[i];
@@ -77,6 +77,7 @@ const CAP = {
   l03: ['O CLÃ *UCHIHA* DOMINOU:', '*8 NINJAS*!'],
   l05: ['E A VOTAÇÃO DEU...', '*ESCOLA NINJA*! *4 A 0*.'],
   l06: ['MAS *3 MORADORES* FALARAM DA *AKATSUKI*...', 'ISSO A GENTE RESOLVE NO *PRÓXIMO EPISÓDIO*.'],
+  l08: ['E AGORA, *NOVA VOTAÇÃO*!', 'O ROSTO DO *HOKAGE* NO *MONTE*...', 'OU UM *HOSPITAL*?'],
   l07: ['QUER A *SUA CASA*?', '*SEGUE* E COMENTA O SEU *NOME*!'],
 };
 const PAGES = KEYS.map(k => pages(k, CAP[k]));
@@ -136,6 +137,16 @@ function bullCart(c, x, y, t) {
     P(c, xx, yy, '#5a3418', 6, 3); P(c, xx - 2, yy, '#4a2a12', 2, 2); P(c, xx - 3, yy - 1, '#f2efe8'); P(c, xx - 3, yy + 2, '#f2efe8');
     P(c, xx + (st ? 0 : 1), yy + 3, '#2a1c14'); P(c, xx + 4 + (st ? 1 : 0), yy + 3, '#2a1c14'); });
   P(c, x + 1, y - 1, '#3a2a1e', 5, 1);
+}
+const MONTE = ['.....KKKK.....', '...KKKKKKKK...', '..SSSSSSSSSS..', '.SSSSSSSSSSSS.', '.SSKKSSSSKKSS.', '.SSSSSSSSSSSS.', 'SSSSSSDDSSSSSS', 'SSSSSSDDSSSSSS', 'SSSKSSSSSSKSSS', 'SSSSKKKKKKSSSS', 'SSSSSSSSSSSSSS', 'GGGGGGGGGGGGGG'];
+const HOSP = ['......RR......', '....RRRRRR....', '......RR......', '..............', '.WWWWWWWWWWWW.', '.WwWWwWWwWWwW.', '.WWWWWWWWWWWW.', '.WwWWwWWwWWwW.', '.WWWWWKKWWWWW.', '.WwWWWKKWWWwW.', 'SSSSSSSSSSSSSS', 'GGGGGGGGGGGGGG'];
+const VPAL = { K: '#2a1c14', S: '#a49d90', D: '#7d766b', G: '#5fa847', R: '#e33b3b', W: '#f4f1ea', w: '#8fd0ff' };
+function voteCard(c, x, y, label, rows, s, col) {
+  c.save(); c.translate(x, y); c.scale(s, s);
+  c.fillStyle = 'rgba(10,20,40,0.88)'; c.strokeStyle = col; c.lineWidth = 12; c.beginPath(); c.roundRect(-220, -270, 440, 540, 40); c.fill(); c.stroke();
+  blocks(c, -14 * 11, -220, 22, rows, VPAL);
+  rows === MONTE ? (txt(c, 'ROSTO DO', 0, 120, 46, '#fff'), txt(c, 'HOKAGE', 0, 185, 70, '#fff', true)) : (txt(c, 'HOSPITAL', 0, 150, 66, '#fff', true));
+  c.restore();
 }
 window.renderFrame = function (t) {
   t = clamp(t, 0, TOTAL - 1e-4);
@@ -215,6 +226,13 @@ window.renderFrame = function (t) {
     const s = pop(lt - 0.4, 0.3); if (s > 0) { ctx.save(); ctx.translate(x, y - r - 60); ctx.scale(s, s); txt(ctx, 'SUA CASA AQUI?', 0, 0, 64, '#fff', true); ctx.restore(); }
     const s2 = pop(lt - 1.2, 0.3); if (s2 > 0) { ctx.save(); ctx.translate(540, 360); ctx.scale(s2, s2); txt(ctx, 'SIGA + COMENTE:', 0, -60, 86, '#fff'); ctx.fillStyle = '#fff'; ctx.strokeStyle = '#111'; ctx.lineWidth = 10; ctx.beginPath(); ctx.roundRect(-440, 10, 880, 120, 40); ctx.fill(); ctx.stroke();
       ctx.font = '44px Inter'; ctx.fillStyle = '#222'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('NOME - O QUE QUER SER - CLÃ', 0, 72); ctx.restore(); } }
+  if (key === 'l08') { const dk = prog(lt, 0.2, 0.8); ctx.fillStyle = `rgba(0,0,0,${0.5 * dk})`; ctx.fillRect(0, 0, W, H);
+    const s0 = pop(lt - 0.4, 0.3); if (s0 > 0) { ctx.save(); ctx.translate(540, 310); ctx.scale(s0, s0); txt(ctx, 'NOVA VOTAÇÃO!', 0, 0, 108, '#fff', true); ctx.restore(); }
+    const a1 = pop(lt - mk('l08', 'm'), 0.3), a2 = pop(lt - mk('l08', 'h'), 0.3), bob = Math.sin(t * 4) * 8;
+    if (a1 > 0) voteCard(ctx, 290, 860 + bob, '', MONTE, a1 * 0.95, '#ffd400');
+    if (a2 > 0) voteCard(ctx, 790, 860 - bob, '', HOSP, a2 * 0.95, '#e33b3b');
+    if (a2 >= 1) { const v = 1 + 0.1 * Math.sin(t * 8); ctx.save(); ctx.translate(540, 860); ctx.scale(v, v); txt(ctx, 'VS', 0, 0, 110, '#ff3b30'); ctx.restore(); }
+    if (lt > mk('l08', 'h') + 0.6) { const s = 1 + 0.06 * Math.sin(t * 7); ctx.save(); ctx.translate(540, 1290); ctx.scale(s, s); ctx.fillStyle = '#ff3b30'; ctx.strokeStyle = '#111'; ctx.lineWidth = 12; ctx.beginPath(); ctx.roundRect(-400, -66, 800, 132, 66); ctx.fill(); ctx.stroke(); txt(ctx, 'VOTE NOS COMENTÁRIOS', 0, 6, 62, '#fff'); ctx.restore(); } }
   // pétalas
   for (let k = 0; k < 18; k++) { const sp = 60 + (k * 37) % 50, x = ((k * 211 + t * 40 + Math.sin(t + k) * 30) % (W + 60)) - 30, y = ((k * 157 + t * sp) % (H + 60)) - 30; ctx.save(); ctx.translate(x, y); ctx.rotate(t * 2 + k); ctx.fillStyle = k % 3 ? '#f7a8c8' : '#ffd6e6'; ctx.fillRect(-7, -4, 14, 8); ctx.restore(); }
   const pg = PAGES[si].filter(p => lt >= p[0]).pop(); if (pg) caption(ctx, pg[1], lt - pg[0]);

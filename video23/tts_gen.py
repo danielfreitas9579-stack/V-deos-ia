@@ -32,6 +32,7 @@ LINES = {
     'l03': [('O clã Utirra dominou:', 0.2, None), ('oito ninjas!', 0, None)],
     'l05': [('E a votação deu...', 0.35, None), ('escola ninja!', 0.2, 'esc'), ('Quatro a zero.', 0, None)],
     'l06': [('Mas três moradores falaram da Akatsuki...', 0.3, None), ('Isso... a gente resolve no próximo episódio.', 0, 'nx')],
+    'l08': [('E agora, nova votação!', 0.25, None), ('O rosto do Rokague no monte...', 0.35, 'm'), ('ou um hospital?', 0, 'h')],
     'l07': [('Quer a sua casa?', 0.1, None), ('Segue e comenta o seu nome!', 0, None)],
 }
 res, marks = {}, {}

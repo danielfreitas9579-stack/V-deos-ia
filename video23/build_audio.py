@@ -5,7 +5,7 @@ D = os.path.dirname(os.path.abspath(__file__)); A = os.path.join(D, 'audio')
 L = json.load(open(os.path.join(D, 'lines.json')))
 MK = json.load(open(os.path.join(D, 'marks.json')))
 RK = ['r%02d' % i for i in range(14)]
-PLAN = [('l00', 0.9), ('l01', 0.5)] + [(k, 0.9 if k == 'r00' else 0.3) for k in RK] + [('l03', 1.2), ('l05', 1.5), ('l06', 1.3), ('l07', 2.6)]
+PLAN = [('l00', 0.9), ('l01', 0.5)] + [(k, 0.9 if k == 'r00' else 0.3) for k in RK] + [('l03', 1.2), ('l05', 1.5), ('l06', 1.0), ('l08', 1.6), ('l07', 2.6)]
 LEAD = 0.32
 durs, narr, leads, t = [], [], [], 0.0
 for i, (key, gap) in enumerate(PLAN):
@@ -59,6 +59,7 @@ EVS = [('whoosh.mp3', 0.6, 0.3), ('pop.mp3', 0.9, 0.35)] + [('whoosh.mp3', c, 0.
       [('ding.mp3', AT('r00', 'hk'), 0.4), ('coin.mp3', AT('r00', 'hk') + 0.1, 0.3), ('ding.mp3', AT('r09', 'f10'), 0.3),
        ('ding.mp3', AT('l05', 'esc'), 0.4), ('coin.mp3', AT('l05', 'esc') + 0.1, 0.3), ('whoosh.mp3', AT('r04', 'ak') - 0.1, 0.3),
        ('whoosh.mp3', C[S['l06']] + 0.2, 0.35)] + [('pop.mp3', C[S['l05']] + 0.5 + k * 0.12, 0.12) for k in range(8)] + \
+      [('pop.mp3', C[S['l08']] + LEAD + MK['l08']['m'], 0.35), ('pop.mp3', C[S['l08']] + LEAD + MK['l08']['h'], 0.35), ('ding.mp3', C[S['l08']] + 0.3, 0.25)] + \
       [('pop.mp3', C[S['l03']] + 0.6 + k * 0.15, 0.2) for k in range(4)]
 inputs = ['-i', os.path.join(A, 'narr.wav'), '-i', os.path.join(A, 'music.wav'), '-i', os.path.join(A, 'narr.wav')]
 fil = ['[0:a]volume=1.6,asplit=2[n][sc0]', '[sc0]aformat=channel_layouts=mono[sc]', '[1:a]volume=0.55[m0]', '[m0][sc]sidechaincompress=threshold=0.03:ratio=3:attack=20:release=300[m]']
