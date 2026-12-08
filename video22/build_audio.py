@@ -4,7 +4,7 @@ import numpy as np, soundfile as sf
 D = os.path.dirname(os.path.abspath(__file__)); A = os.path.join(D, 'audio')
 L = json.load(open(os.path.join(D, 'lines.json')))
 INTRO = round(0.6 + L['lin'] + 1.0, 3)
-PLAN = [('l00', 1.2, 1.0), ('l01', .5, 1.2), ('l02', .9, .9), ('l03', .5, 1.4), ('l04', .9, 1.2), ('l05', .9, 1.0), ('l06', .5, .9), ('l07', .4, 3.0)]
+PLAN = [('l00', 1.2, 1.0), ('l01', .5, 1.2), ('l02', .9, .9), ('l03', .5, 1.2), ('t00', .5, .8), ('t01', .5, .7), ('t02', .5, .7), ('t03', .5, .7), ('t04', .5, .7), ('t05', .5, .7), ('t06', .5, .7), ('t07', .5, .7), ('t08', .5, .7), ('t09', .5, .7), ('t10', .5, .7), ('t11', .5, .7), ('t12', .5, .7), ('t13', .5, .7), ('t14', .5, .7), ('t15', .5, 1.4), ('l04', .9, 1.2), ('l05', .9, 1.0), ('l06', .5, .9), ('l07', .4, 3.0)]
 durs, narr, leads, t = [], [[0.6, 'lin']], [], INTRO
 for key, lead, gap in PLAN:
     d = lead + L[key] + gap; narr.append([round(t + lead, 3), key]); durs.append(round(d, 3)); leads.append(lead); t += d

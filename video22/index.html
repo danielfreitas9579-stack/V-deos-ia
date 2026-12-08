@@ -86,7 +86,22 @@ const wL = mesh(new THREE.PlaneGeometry(12, 3.8), wm, -5, 1.9, 0.5, SALA); wL.ro
 const wR = mesh(new THREE.PlaneGeometry(12, 3.8), wm, 5, 1.9, 0.5, SALA); wR.rotation.y = -Math.PI / 2;
 const ceil = mesh(new THREE.PlaneGeometry(12, 12), M('#f7f3ea'), 0, 3.8, 0, SALA, false); ceil.rotation.x = Math.PI / 2;
 box(5.4, 2.0, 0.08, M('#7a4f2c'), 0, 2.0, -4.96, SALA, false);
-mesh(new THREE.PlaneGeometry(5.1, 1.8), M('#ffffff', { map: boardTex, roughness: .95 }), 0, 2.0, -4.9, SALA, false);
+const boardMesh = mesh(new THREE.PlaneGeometry(5.1, 1.8), M('#ffffff', { map: boardTex, roughness: .95 }), 0, 2.0, -4.9, SALA, false);
+function chalkBoard(title, draw) { return tex(1024, 400, (c, w, h) => { c.fillStyle = '#26473a'; c.fillRect(0, 0, w, h); const r = rng(title.length * 13); for (let k = 0; k < 300; k++) { c.fillStyle = `rgba(255,255,255,${r() * 0.04})`; c.fillRect(r() * w, r() * h, 30, 2); }
+  c.fillStyle = '#f4f1e6'; c.strokeStyle = '#f4f1e6'; c.lineWidth = 7; c.lineCap = 'round'; c.lineJoin = 'round'; c.textAlign = 'center'; c.textBaseline = 'middle'; let fs = 92; c.font = fs + 'px Lucky'; while (c.measureText(title).width > 470 && fs > 40) { fs -= 4; c.font = fs + 'px Lucky'; } c.fillText(title, 420, 92); c.save(); c.translate(420, 268); c.scale(0.55, 0.55); c.translate(-790, -200); draw(c, 790, 200); c.restore(); }); }
+const ci = (c, x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); };
+const BOARDS = { main: boardTex,
+  ciencias: chalkBoard('CIÊNCIAS', (c, x, y) => { c.save(); c.translate(x, y); [0, 1.05, 2.1].forEach(a => { c.save(); c.rotate(a); c.beginPath(); c.ellipse(0, 0, 120, 42, 0, 0, 7); c.stroke(); c.restore(); }); c.fillStyle = '#ffe58a'; c.beginPath(); c.arc(0, 0, 18, 0, 7); c.fill(); c.restore(); }),
+  geografia: chalkBoard('GEOGRAFIA', (c, x, y) => { ci(c, x, y, 120); c.beginPath(); c.ellipse(x, y, 50, 120, 0, 0, 7); c.stroke(); [-60, 0, 60].forEach(d => { c.beginPath(); c.moveTo(x - Math.sqrt(120 * 120 - d * d), y + d); c.lineTo(x + Math.sqrt(120 * 120 - d * d), y + d); c.stroke(); }); c.fillStyle = '#9fe0a0'; c.beginPath(); c.ellipse(x - 40, y - 30, 30, 22, 0.5, 0, 7); c.fill(); c.beginPath(); c.ellipse(x + 45, y + 35, 26, 34, -0.3, 0, 7); c.fill(); }),
+  matematica: chalkBoard('MATEMÁTICA', (c, x, y) => { c.font = '78px Lucky'; c.fillText('2 + 2 = 4', x, y - 70); c.fillText('x² · π', x, y + 40); c.font = '54px Inter'; c.fillText('√16 = 4', x, y + 130); }),
+  agro: chalkBoard('AGROPECUÁRIA', (c, x, y) => { c.beginPath(); c.moveTo(x, y + 130); c.lineTo(x, y - 20); c.stroke(); c.fillStyle = '#9fe0a0'; c.beginPath(); c.ellipse(x - 45, y - 30, 48, 22, -0.5, 0, 7); c.fill(); c.beginPath(); c.ellipse(x + 45, y - 60, 48, 22, 0.5, 0, 7); c.fill(); c.beginPath(); c.moveTo(x - 140, y + 130); c.lineTo(x + 140, y + 130); c.stroke(); c.strokeStyle = '#ffe58a'; ci(c, x + 120, y - 120, 30); }),
+  edfisica: chalkBoard('EDUCAÇÃO FÍSICA', (c, x, y) => { ci(c, x, y, 105); c.fillStyle = '#f4f1e6'; c.beginPath(); for (let i = 0; i < 5; i++) { const a = i * 1.2566 - 1.57; c.lineTo(x + Math.cos(a) * 34, y + Math.sin(a) * 34); } c.fill(); for (let i = 0; i < 5; i++) { const a = i * 1.2566 - 1.57; c.beginPath(); c.moveTo(x + Math.cos(a) * 34, y + Math.sin(a) * 34); c.lineTo(x + Math.cos(a) * 105, y + Math.sin(a) * 105); c.stroke(); } }),
+  ingles: chalkBoard('INGLÊS', (c, x, y) => { c.font = '86px Lucky'; c.fillText('HELLO!', x, y - 55); c.fillStyle = '#ffe58a'; c.font = '64px Lucky'; c.fillText('THANK YOU!', x, y + 55); }),
+  artes: chalkBoard('ARTES E ENS. RELIGIOSO', (c, x, y) => { c.beginPath(); c.ellipse(x - 30, y, 110, 85, 0, 0, 7); c.stroke(); ['#ff9db0', '#ffe58a', '#9fe0a0', '#9fc8ff'].forEach((col, i) => { c.fillStyle = col; c.beginPath(); c.arc(x - 90 + i * 42, y - 30 + (i % 2) * 18, 16, 0, 7); c.fill(); }); c.fillStyle = '#ff9db0'; const hx = x + 120, hy = y + 40, sz = 70; c.beginPath(); c.moveTo(hx, hy + sz * .3); c.bezierCurveTo(hx, hy, hx - sz * .5, hy, hx - sz * .5, hy + sz * .3); c.bezierCurveTo(hx - sz * .5, hy + sz * .6, hx, hy + sz * .8, hx, hy + sz); c.bezierCurveTo(hx, hy + sz * .8, hx + sz * .5, hy + sz * .6, hx + sz * .5, hy + sz * .3); c.bezierCurveTo(hx + sz * .5, hy, hx, hy, hx, hy + sz * .3); c.fill(); }),
+  info: chalkBoard('INFORMÁTICA', (c, x, y) => { c.strokeRect(x - 130, y - 110, 260, 170); c.beginPath(); c.moveTo(x, y + 60); c.lineTo(x, y + 110); c.moveTo(x - 60, y + 115); c.lineTo(x + 60, y + 115); c.stroke(); c.font = '72px Inter'; c.fillStyle = '#9fe0a0'; c.fillText('</>', x, y - 25); }),
+  musica: chalkBoard('MUSICALIZAÇÃO', (c, x, y) => { for (let i = 0; i < 5; i++) { c.beginPath(); c.moveTo(x - 160, y - 60 + i * 26); c.lineTo(x + 160, y - 60 + i * 26); c.stroke(); } c.fillStyle = '#ffe58a'; [[-90, 30], [-20, -10], [50, 20], [120, -36]].forEach(([dx, dy]) => { c.beginPath(); c.ellipse(x + dx, y + dy, 18, 13, -0.4, 0, 7); c.fill(); c.beginPath(); c.moveTo(x + dx + 16, y + dy); c.lineTo(x + dx + 16, y + dy - 80); c.stroke(); }); }),
+  portugues: chalkBoard('PORTUGUÊS', (c, x, y) => { c.font = '90px Lucky'; c.fillText('A  B  C', x, y - 60); c.beginPath(); c.moveTo(x, y + 20); c.lineTo(x, y + 130); c.moveTo(x, y + 20); c.quadraticCurveTo(x - 70, y, x - 140, y + 30); c.lineTo(x - 140, y + 140); c.quadraticCurveTo(x - 70, y + 110, x, y + 130); c.quadraticCurveTo(x + 70, y + 110, x + 140, y + 140); c.lineTo(x + 140, y + 30); c.quadraticCurveTo(x + 70, y, x, y + 20); c.stroke(); }),
+};
 box(5.2, 0.06, 0.15, M('#7a4f2c'), 0, 1.05, -4.85, SALA, false);
 // mesa do professor
 box(1.8, 0.08, 0.8, woodM, 2.4, 0.8, -3.6, SALA); box(1.7, 0.75, 0.05, M('#6b4423'), 2.4, 0.4, -3.25, SALA);
@@ -161,11 +176,20 @@ const SHOTS = [
   ['patio', V(0, 0, 0), Math.PI, V(1.0, 2.5, 3.2), V(0.2, 3.0, -10), V(0.7, 2.6, 2.6), V(0.2, 3.1, -10)],
   ['patio', V(0, 0, 0), 0, V(0, 2.1, 3.4), V(0, 2.15, 0), V(0, 2.15, 2.7), V(0, 2.2, 0)],
   ['patio', V(0, 0, 0), 0, V(0, 2.0, 4.5), V(0, 2.2, 0), V(0, 6.0, 16), V(0, 3.2, -6)],
+  ['sala', V(0.95, 0, -2.3), 0, V(-1.5, 2.2, 5.2), V(0.6, 1.6, -3), V(-1.0, 2.0, 4.0), V(0.8, 1.7, -3)],
+  ['sala', V(-1.4, 0, -3.3), 0.35, V(0.6, 1.9, 0.9), V(-0.7, 1.9, -3.7), V(0.3, 1.95, 0.4), V(-0.8, 1.95, -3.7)],
+  ['patio', V(0, 0, -6.5), 0, V(0.8, 1.3, -1.5), V(0, 3.2, -9), V(0.5, 1.4, -2.3), V(0, 3.4, -9)],
+  ['patio', V(-3.6, 0, -2.5), 0.4, V(-1.4, 2.0, 1.6), V(-3.6, 1.9, -2.5), V(-1.9, 2.0, 0.9), V(-3.6, 1.95, -2.5)],
+  ['sala', V(1.2, 0, -3.4), -0.2, V(0.25, 2.1, 5.0), V(0.2, 2.0, -4.9), V(0.2, 2.1, 4.2), V(0.2, 2.0, -4.9)],
+  ['sala', V(1.2, 0, -3.4), -0.35, V(-0.6, 2.05, 4.6), V(0.12, 2.0, -4.9), V(-0.4, 2.1, 3.9), V(0.18, 2.0, -4.9)],
 ];
+const SCN = { l00: { v: 0 }, l01: { v: 1 }, l02: { v: 2 }, l03: { v: 3 }, t00: { v: 8 }, t01: { v: 12, b: 'ciencias' }, t02: { v: 13, b: 'geografia' }, t03: { v: 12, b: 'matematica' }, t04: { v: 13, b: 'agro' }, t05: { v: 12, b: 'edfisica', happy: 1 }, t06: { v: 13, b: 'ingles', happy: 1 }, t07: { v: 12, b: 'artes' },
+  t08: { v: 13, b: 'info' }, t09: { v: 12, b: 'musica', happy: 1 }, t10: { v: 13, b: 'portugues' }, t11: { v: 12, b: 'portugues' }, t12: { v: 13, b: 'matematica', happy: 1 }, t13: { v: 10 }, t14: { v: 11 }, t15: { v: 3 }, l04: { v: 4 }, l05: { v: 5 }, l06: { v: 6 }, l07: { v: 7 } };
 const SETS = { patio: PATIO, sala: SALA, ref: REF };
 const env = t => TM.env[Math.floor(t * 30)] || 0;
 
 function pose(t, si, lt, s) {
+  const sc = SCN[s.key]; si = sc.v; boardMesh.material.map = BOARDS[sc.b || 'main'];
   const sh = SHOTS[si], set = SETS[sh[0]];
   Object.values(SETS).forEach(g => g.visible = g === set);
   scene.background = sh[0] === 'patio' ? skyTex : new THREE.Color('#2a2018');
@@ -176,7 +200,7 @@ function pose(t, si, lt, s) {
   if (si === 5) head.rotation.y += 0.25 * prog(lt, 2.5, 3.5);
   mouthO.scale.y = 0.12 + tk * 0.8; smile.visible = tk < 0.2;
   const bl = (t % 3.7) < 0.13 ? 0.12 : 1; eyes.forEach(e => e.scale.y = bl); pupils.forEach(p => p.scale.y = bl);
-  const happy = si === 4 ? prog(lt, 1.5, 2.5) * (1 - prog(lt, 5.5, 6.5)) : 0;
+  const happy = si === 4 ? prog(lt, 1.5, 2.5) * (1 - prog(lt, 5.5, 6.5)) : sc.happy ? prog(lt, 0.6, 1.3) * (1 - prog(lt, s.d - 0.8, s.d - 0.2)) : 0;
   const sad = 0.7 * (1 - happy);
   brows.forEach(b => { b.rotation.z = Math.PI / 2 - b.userData.s * 0.35 * sad; b.position.y = 0.2 + happy * 0.04; });
   smile.scale.y = happy > 0.3 ? 1.6 : 1; smile.position.y = -0.19;
@@ -184,11 +208,11 @@ function pose(t, si, lt, s) {
   // braços
   let rx = 0, rz = -0.12, ex = 0, ez = 0, lx = 0, lz = 0.12, lex = 0;
   const gest = talking ? Math.max(0, Math.sin(t * 2.3)) * 0.35 : 0; ex -= gest; rx -= gest * 0.4;
-  const chest = si === 3 ? prog(lt, s.lead + TM.lines[s.key] * 0.7, s.lead + TM.lines[s.key] * 0.7 + 0.6) : si === 6 ? prog(lt, 0.3, 0.9) * (1 - prog(lt, s.d - 0.8, s.d - 0.2)) : 0;
+  const chest = (si === 3 || si === 10 || si === 11) ? prog(lt, s.lead + TM.lines[s.key] * 0.7, s.lead + TM.lines[s.key] * 0.7 + 0.6) : si === 6 ? prog(lt, 0.3, 0.9) * (1 - prog(lt, s.d - 0.8, s.d - 0.2)) : 0;
   rx = rx * (1 - chest) + chest * -0.45; rz = rz * (1 - chest) + chest * -0.35; ex = ex * (1 - chest) + chest * -2.0;
   const wave = si === 7 ? prog(lt, s.lead + 0.6, s.lead + 1.2) : 0;
   rz = rz * (1 - wave) + wave * 2.55; ez += wave * Math.sin(t * 9) * 0.4; ex = ex * (1 - wave);
-  if (si === 2) { const p = prog(lt, 1.0, 1.6) * (1 - prog(lt, 4.5, 5.2)); lz += p * -0.5; lx += p * -0.9; lex += p * -0.3; }
+  if (si === 2 || si === 12 || si === 13) { const p = prog(lt, 0.5, 1.1) * (1 - prog(lt, s.d - 1.0, s.d - 0.4)); lz += p * -0.5; lx += p * -0.9; lex += p * -0.3; }
   AR.sh.rotation.set(rx, 0, rz); AR.el.rotation.set(ex, 0, ez); AL.sh.rotation.set(lx, 0, lz); AL.el.rotation.set(lex, 0, 0);
   // câmera
   const k = sm(lt / s.d * 0.9 + 0.05), off = set.position;
@@ -199,16 +223,33 @@ function pose(t, si, lt, s) {
 }
 
 // ---------- legendas
-const PG = [
-  ['FALTAM *POUCOS DIAS*...', 'PRA ESSE ANO *ACABAR*.', 'E EU AINDA NÃO CONSIGO ACREDITAR', 'QUE JÁ *PASSOU*.'],
-  ['PARECE QUE FOI *ONTEM*', 'QUE EU CHEGUEI AQUI, NA *ECORM JAPIRA*...', 'SEM CONHECER QUASE *NINGUÉM*.'],
-  ['NESSA SALA, EU APRENDI', 'MUITO MAIS DO QUE *MATÉRIA*.', 'APRENDI A TER *PACIÊNCIA*...', 'A *PEDIR AJUDA*...', 'E A *AJUDAR* TAMBÉM.'],
-  ['E CADA *PROFESSOR* QUE ACREDITOU NA GENTE,', 'MESMO NOS DIAS *DIFÍCEIS*...', '*MUITO OBRIGADO*.'],
-  ['E O *REFEITÓRIO*?', 'AS *RISADAS* NA HORA DO LANCHE...', 'AS CONVERSAS QUE *NUNCA ACABAVAM*...', 'É DISSO QUE EU VOU SENTIR *MAIS FALTA*.'],
-  ['ALGUMAS PESSOAS VÃO SEGUIR', '*OUTROS CAMINHOS*.', 'MAS O QUE A GENTE VIVEU AQUI...', '*NINGUÉM APAGA*.'],
-  ['*OBRIGADO, ECORM JAPIRA*.', 'POR ESSE ANO... *POR TUDO*.', 'FOI *BOM DEMAIS*.'],
-  ['A GENTE SE VÊ...', 'NO *PRÓXIMO CAPÍTULO*.'],
-].map((texts, i) => { const s = SC[i], dur = TM.lines[s.key], wc = texts.map(x => x.split(' ').length), tot = wc.reduce((a, b) => a + b, 0); let acc = 0; return texts.map((x, j) => { const st = s.lead - 0.1 + dur * acc / tot; acc += wc[j]; return [st, x]; }); });
+const CAP = {
+  l00: ['FALTAM *POUCOS DIAS*...', 'PRA ESSE ANO *ACABAR*.', 'E EU AINDA NÃO CONSIGO ACREDITAR', 'QUE JÁ *PASSOU*.'],
+  l01: ['PARECE QUE FOI *ONTEM*', 'QUE EU CHEGUEI AQUI, NA *ECORM JAPIRA*...', 'SEM CONHECER QUASE *NINGUÉM*.'],
+  l02: ['NESSA SALA, EU APRENDI', 'MUITO MAIS DO QUE *MATÉRIA*.', 'APRENDI A TER *PACIÊNCIA*...', 'A *PEDIR AJUDA*...', 'E A *AJUDAR* TAMBÉM.'],
+  l03: ['E CADA *PROFESSOR* QUE ACREDITOU NA GENTE,', 'MESMO NOS DIAS *DIFÍCEIS*...', '*MUITO OBRIGADO*.'],
+  t00: ['E EU NÃO PODIA IR EMBORA...', 'SEM AGRADECER *CADA UM* DE VOCÊS.'],
+  t01: ['PROFESSORA DE *CIÊNCIAS*...', 'OBRIGADO POR MOSTRAR QUE A *CURIOSIDADE*', 'É O COMEÇO DE TODA *DESCOBERTA*.'],
+  t02: ['PROFESSORA DE *GEOGRAFIA*...', 'COM VOCÊ, O MUNDO FICOU *MAIOR*...', 'E MAIS *PERTO* DA GENTE.'],
+  t03: ['PROFESSOR DE *MATEMÁTICA*...', 'OBRIGADO PELA *PACIÊNCIA* EM CADA CONTA,', 'ATÉ QUANDO A GENTE ACHAVA *IMPOSSÍVEL*.'],
+  t04: ['PROFESSORA DE *AGROPECUÁRIA*...', 'VOCÊ ENSINOU QUE TUDO QUE É PLANTADO', 'COM *CUIDADO*... *CRESCE*.'],
+  t05: ['PROFESSOR DE *EDUCAÇÃO FÍSICA*...', 'OBRIGADO PELA *ENERGIA*, PELOS JOGOS...', 'E POR ENSINAR A JOGAR EM *EQUIPE*.'],
+  t06: ['PROFESSORA DE *INGLÊS*...', 'OBRIGADO POR ABRIR UMA *PORTA PRO MUNDO*.'],
+  t07: ['PROFESSORAS DE *ARTES* E *ENSINO RELIGIOSO*...', 'JUNTAS, VOCÊS ENSINARAM A *CRIAR*,', 'A *RESPEITAR*... E A TER *FÉ* NO OUTRO.'],
+  t08: ['PROFESSOR DE *INFORMÁTICA*...', 'OBRIGADO POR MOSTRAR QUE A TECNOLOGIA', 'ABRE *MUITOS CAMINHOS*.'],
+  t09: ['PROFESSOR DE *MUSICALIZAÇÃO*...', 'OBRIGADO POR COLOCAR *MÚSICA*', 'NOS NOSSOS DIAS.'],
+  t10: ['PROFESSORA DE *PORTUGUÊS*...', 'OBRIGADO POR CADA *TEXTO*,', 'E POR ENSINAR A GENTE A *SE EXPRESSAR*.'],
+  t11: ['PROFESSORA DE *PORTUGUÊS* TAMBÉM...', 'OBRIGADO PELO *CARINHO* EM CADA AULA...', 'E POR *ACREDITAR* NA GENTE.'],
+  t12: ['PROFESSOR DE *MATEMÁTICA* TAMBÉM...', 'OBRIGADO POR DEIXAR OS NÚMEROS *MAIS LEVES*...', 'E AS AULAS MAIS *DIVERTIDAS*.'],
+  t13: ['*DIRETORA*...', 'OBRIGADO POR CUIDAR DESSA ESCOLA', 'COMO UMA *FAMÍLIA*.', 'VOCÊ FEZ DESSE LUGAR A NOSSA *SEGUNDA CASA*.'],
+  t14: ['E A *PEDAGOGA*...', 'OBRIGADO POR ESTAR SEMPRE DO NOSSO LADO,', 'OUVINDO, *AJUDANDO*...', 'E *ACREDITANDO* EM CADA UM DE NÓS.'],
+  t15: ['VOCÊS FIZERAM A *DIFERENÇA*...', 'NA *MINHA VIDA*.'],
+  l04: ['E O *REFEITÓRIO*?', 'AS *RISADAS* NA HORA DO LANCHE...', 'AS CONVERSAS QUE *NUNCA ACABAVAM*...', 'É DISSO QUE EU VOU SENTIR *MAIS FALTA*.'],
+  l05: ['ALGUMAS PESSOAS VÃO SEGUIR', '*OUTROS CAMINHOS*.', 'MAS O QUE A GENTE VIVEU AQUI...', '*NINGUÉM APAGA*.'],
+  l06: ['*OBRIGADO, ECORM JAPIRA*.', 'POR ESSE ANO... *POR TUDO*.', 'FOI *BOM DEMAIS*.'],
+  l07: ['A GENTE SE VÊ...', 'NO *PRÓXIMO CAPÍTULO*.'],
+};
+const PG = {}; SC.forEach(s => { const texts = CAP[s.key], dur = TM.lines[s.key], wc = texts.map(x => x.split(' ').length), tot = wc.reduce((a, b) => a + b, 0); let acc = 0; PG[s.key] = texts.map((x, j) => { const st = s.lead - 0.1 + dur * acc / tot; acc += wc[j]; return [st, x]; }); });
 function caption(c, page, lt) {
   const size = 62, words = page.split(' ').map(w => ({ w: w.replace(/\*/g, ''), key: w.includes('*') }));
   c.font = `${size}px Inter`; c.textBaseline = 'middle'; c.textAlign = 'left'; c.lineJoin = 'round';
@@ -220,13 +261,13 @@ function caption(c, page, lt) {
 }
 const motes = Array.from({ length: 40 }, (_, i) => { const r = rng(900 + i); return [r() * W, r() * H, 1 + r() * 3, r() * 6.28, 0.2 + r() * 0.6]; });
 function overlay(t, si, lt, s) {
-  const c = ctx;
+  const c = ctx; const last = si === SC.length - 1; si = SCN[s.key].v;
   // poeira dourada no ar
   c.save(); c.globalCompositeOperation = 'lighter'; motes.forEach(([x, y, r, ph, sp]) => { const yy = (y - t * 20 * sp + H) % H, xx = x + Math.sin(t * 0.5 + ph) * 30; c.fillStyle = `rgba(255,210,150,${0.12 + 0.1 * Math.sin(t + ph)})`; c.beginPath(); c.arc(xx, yy, r, 0, 7); c.fill(); }); c.restore();
   // vinheta quente
   const g = c.createRadialGradient(540, 1000, 450, 540, 1000, 1300); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(20,8,0,0.6)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
   c.fillStyle = 'rgba(255,150,60,0.05)'; c.fillRect(0, 0, W, H);
-  const pg = PG[si].filter(p => lt >= p[0]).pop(); if (pg && si < 7) caption(c, pg[1], lt - pg[0]);
+  const pg = PG[s.key].filter(p => lt >= p[0]).pop(); if (pg && si !== 7) caption(c, pg[1], lt - pg[0]);
   // cartela final
   if (si === 7) { const a = prog(lt, s.lead - 0.1, s.lead + 0.5); if (pg) caption(c, pg[1], lt - pg[0]);
     const b = prog(lt, s.lead + 2.6, s.lead + 3.4); if (b > 0) { c.save(); c.globalAlpha = b; c.fillStyle = 'rgba(10,5,20,0.45)'; c.fillRect(0, 0, W, H); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
@@ -235,7 +276,7 @@ function overlay(t, si, lt, s) {
       c.font = '52px Inter'; c.fillStyle = '#fff'; c.lineWidth = 10; c.strokeStyle = 'rgba(0,0,0,0.7)'; c.strokeText('Turma 2026 • Até o próximo capítulo', 540, 1070); c.fillText('Turma 2026 • Até o próximo capítulo', 540, 1070); c.restore(); } }
   // transições
   const fin = 0.5; if (lt < fin) { c.fillStyle = `rgba(0,0,0,${1 - lt / fin})`; c.fillRect(0, 0, W, H); }
-  if (lt > s.d - 0.35 && si < 7) { c.fillStyle = `rgba(0,0,0,${(lt - (s.d - 0.35)) / 0.35})`; c.fillRect(0, 0, W, H); }
+  if (lt > s.d - 0.35 && !last) { c.fillStyle = `rgba(0,0,0,${(lt - (s.d - 0.35)) / 0.35})`; c.fillRect(0, 0, W, H); }
   if (t > TOTAL - 1.2) { c.fillStyle = `rgba(0,0,0,${(t - (TOTAL - 1.2)) / 1.2})`; c.fillRect(0, 0, W, H); }
 }
 
