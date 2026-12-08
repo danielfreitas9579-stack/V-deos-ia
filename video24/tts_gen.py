@@ -20,6 +20,7 @@ LINES = {
     'r15': [('Lélson.', 0.12, None), ('Curandeiro viajante do clã Sendju!', 0, None)],
     'r16': [('Kôen.', 0.12, None), ('Ninja do clã Riúga!', 0, None)],
     'r17': [('E Gabriel.', 0.12, None), ('O guerreiro mais forte do clã Riúga!', 0, None)],
+    'rv': [('E olha só...', 0.25, None), ('dois viajantes misteriosos chegaram na aldeia!', 0.3, 'v'), ('Ninguém sabe quem são...', 0, 'q')],
     'l02': [('Agora o clã Riúga tem três ninjas...', 0.2, None), ('junto com o Rokague, Uakíya!', 0, None)],
     'l03': [('E Bruno e Rian...', 0.2, None), ('viraram dupla!', 0.2, 'dp'), ('Igual Itátchi e Xisúi.', 0, None)],
     'l04': [('E a votação deu...', 0.35, None), ('hospital!', 0.2, 'esc'), ('Quatro a um.', 0, None)],

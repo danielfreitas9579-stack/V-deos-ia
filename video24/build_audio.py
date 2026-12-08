@@ -5,7 +5,7 @@ D = os.path.dirname(os.path.abspath(__file__)); A = os.path.join(D, 'audio')
 L = json.load(open(os.path.join(D, 'lines.json')))
 MK = json.load(open(os.path.join(D, 'marks.json')))
 RK = ['r14', 'r15', 'r16', 'r17']
-PLAN = [('l00', 1.6), ('lw', 2.6), ('l01', 0.5), ('r14', 0.4), ('r15', 0.4), ('r16', 0.4), ('r17', 0.4), ('l02', 0.9), ('l03', 1.0), ('l04', 1.5), ('l05', 0.9), ('l06', 1.0), ('l07', 1.8), ('l08', 2.6)]
+PLAN = [('l00', 1.6), ('lw', 2.6), ('l01', 0.5), ('r14', 0.4), ('r15', 0.4), ('r16', 0.4), ('r17', 0.4), ('rv', 1.0), ('l02', 0.9), ('l03', 1.0), ('l04', 1.5), ('l05', 0.9), ('l06', 1.0), ('l07', 1.8), ('l08', 2.6)]
 LEAD = 0.32
 durs, narr, leads, t = [], [], [], 0.0
 for i, (key, gap) in enumerate(PLAN):
@@ -56,7 +56,7 @@ subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *inputs, '-filter_complex'
 
 EVS = [('whoosh.mp3', 0.6, 0.3), ('pop.mp3', 0.9, 0.35)] + [('whoosh.mp3', c, 0.13) for c in C[1:]] + \
       [('pop.mp3', C[S[k]] + 0.25, 0.35) for k in RK] + [('coin.mp3', C[S[k]] + 0.35, 0.18) for k in RK] + \
-      [('pop.mp3', C[S['l02']] + 0.6 + k * 0.2, 0.25) for k in range(3)] + [('ding.mp3', AT('l03', 'dp'), 0.35),
+      [('pop.mp3', AT('rv', 'v') + 0.3, 0.35), ('pop.mp3', AT('rv', 'v') + 0.9, 0.35), ('whoosh.mp3', AT('rv', 'q'), 0.3)] + [('pop.mp3', C[S['l02']] + 0.6 + k * 0.2, 0.25) for k in range(3)] + [('ding.mp3', AT('l03', 'dp'), 0.35),
        ('ding.mp3', AT('l04', 'esc'), 0.4), ('coin.mp3', AT('l04', 'esc') + 0.1, 0.3), ('whoosh.mp3', C[S['l06']] + 0.2, 0.35),
        ('pop.mp3', AT('l07', 'm'), 0.35), ('pop.mp3', AT('l07', 'h'), 0.35), ('ding.mp3', C[S['l07']] + 0.3, 0.25)] + \
       [('pop.mp3', C[S['l04']] + 0.5 + k * 0.12, 0.12) for k in range(8)]

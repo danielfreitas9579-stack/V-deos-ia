@@ -23,7 +23,7 @@ const D = TIMING.durs, C = D.map((_, i) => D.slice(0, i).reduce((a, b) => a + b,
 const KEYS = TIMING.narr.map(n => n[1]), SI = k => KEYS.indexOf(k);
 const LEADS = TIMING.lead, mk = (key, m) => LEADS[SI(key)] + MK[key][m];   // tempo local da marca
 const LOTS = PIX.lots;
-const BORN = i => i < 14 ? -10 : C[SI('r' + i)] + 0.25;
+const BORN = i => i < 14 ? -10 : i >= 18 ? C[SI('rv')] + LEADS[SI('rv')] + MK.rv.v + 0.3 + (i - 18) * 0.6 : C[SI('r' + i)] + 0.25;
 // lugar da escola: primeiro lote livre com espaço grande
 let SCH = LOTS.slice(14).find(([x, y]) => PIX.isOpen(x, y, 10)) || LOTS[18];
 const HSP = LOTS.slice(NR).find(([x, y]) => PIX.isOpen(x, y, 10) && Math.hypot(x - SCH[0], y - SCH[1]) > 30 && !(Math.abs(x - SCH[0]) < 20 && Math.abs(y - SCH[1]) < 20)) || LOTS[NR + 8];
@@ -35,7 +35,7 @@ const L = (i, dy = 6) => [LOTS[i][0], LOTS[i][1] + dy];
 const MID = (a, b) => [(LOTS[a][0] + LOTS[b][0]) / 2, (LOTS[a][1] + LOTS[b][1]) / 2 + 6];
 const HY = [0, 16, 17], HYC = (() => { let x = 0, y = 0; HY.forEach(i => { x += LOTS[i][0]; y += LOTS[i][1]; }); return [x / 3, y / 3 + 6]; })();
 const KF = [[0, TOWN[0], TOWN[1], 300, 1], [C[SI('l01')], TOWN[0], TOWN[1], 300, 1], [C[SI('l01')] + 0.3, TOWN[0], TOWN[1], 180, 1.4], ...['r14', 'r15', 'r16', 'r17'].map((k, j) => [C[SI(k)], ...L(14 + j), 104, 0.9]),
-  [C[SI('l02')], ...HYC, 150, 1.1], [C[SI('l03')], ...MID(5, 7), 110, 1.1], [C[SI('l04')], HSP[0], HSP[1] + 4, 116, 1.2], [C[SI('l05')], HSP[0], HSP[1] + 4, 150, 1.0],
+  [C[SI('rv')], ...MID(18, 19), 120, 1.0], [C[SI('l02')], ...HYC, 150, 1.1], [C[SI('l03')], ...MID(5, 7), 110, 1.1], [C[SI('l04')], HSP[0], HSP[1] + 4, 116, 1.2], [C[SI('l05')], HSP[0], HSP[1] + 4, 150, 1.0],
   [C[SI('l06')], TOWN[0], TOWN[1], 170, 1.2], [C[SI('l07')], TOWN[0], TOWN[1] - 10, 200, 1.2], [C[SI('l08')], 160, 300, 300, 1.4]];
 function cam(t) {
   let i = 0; for (let k = 0; k < KF.length; k++) if (KF[k][0] <= t) i = k;
@@ -71,6 +71,7 @@ const CAP = {
   r15: ['*LELSON*.', '*CURANDEIRO VIAJANTE* DO CLÃ *SENJU*!'],
   r16: ['*KOEN*.', 'NINJA DO CLÃ *HYUGA*!'],
   r17: ['E *GABRIEL*.', 'O *GUERREIRO MAIS FORTE* DO CLÃ *HYUGA*!'],
+  rv: ['E OLHA SÓ...', '*2 VIAJANTES MISTERIOSOS* CHEGARAM NA ALDEIA!', 'NINGUÉM SABE *QUEM SÃO*...'],
   l02: ['AGORA O CLÃ *HYUGA* TEM *3 NINJAS*...', 'JUNTO COM O *HOKAGE*, *WAKIYA*!'],
   l03: ['E *BRUNO* E *RIAN*...', 'VIRARAM *DUPLA*!', 'IGUAL *ITACHI* E *SHISUI*.'],
   l04: ['E A VOTAÇÃO DEU...', '*HOSPITAL*! *4 A 1*.'],
@@ -87,11 +88,12 @@ const CLANS = {
   UZUMAKI: ['#2563c7', ['........', '..ww....', '.w..w...', 'w....w.w', '.....ww.', 'ww......', '..ww..ww', '....ww..']],
   AKA: ['#1a0c10', ['........', '..rr.rr.', '.rrrrrrr', 'rrwrrrrr', 'rrrrrwrr', '.rrrrrr.', '..r..r..', '........']],
   NINJA: ['#4a4f5c', ['...ss...', '...ss...', '..ssss..', 'sss..sss', 'sss..sss', '..ssss..', '...ss...', '...ss...']],
+  MYST: ['#2b2140', ['..wwww..', '.ww..ww.', '......ww', '.....ww.', '....ww..', '...ww...', '........', '...ww...']],
   FORJA: ['#6b4a2e', ['........', '.ssssss.', '.ssssss.', '...dd...', '...dd...', '...dd...', '...dd...', '...dd...']],
 };
 const CPAL = { f: '#ff5a2a', y: '#ffd23f', g: '#5fd06a', b: '#7a4a2a', w: '#ffffff', r: '#e01a2e', s: '#b8bcc6', d: '#8a5a34' };
 function blocks(c, x, y, s, rows, pal) { rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const k = r[i]; if (k === '.') continue; c.fillStyle = pal[k]; c.fillRect(x + i * s, y + j * s, s, s); } }); }
-const crestOf = i => M[i].c ? M[i].c : M[i].n === 'Lonely' ? 'AKA' : M[i].n === 'Guilherme' ? 'FORJA' : 'NINJA';
+const crestOf = i => M[i].c ? M[i].c : M[i].n === 'Lonely' ? 'AKA' : M[i].n === 'Guilherme' ? 'FORJA' : M[i].n === '???' ? 'MYST' : 'NINJA';
 const roleOf = i => i === 0 ? 'HOKAGE' : i < 10 ? 'FUNDADOR' : 'MORADOR';
 function crown(c, x, y, s) { c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = '#ffd400'; c.strokeStyle = '#111'; c.lineWidth = 5; c.beginPath(); c.moveTo(-26, 14); c.lineTo(-30, -14); c.lineTo(-14, 0); c.lineTo(0, -20); c.lineTo(14, 0); c.lineTo(30, -14); c.lineTo(26, 14); c.closePath(); c.fill(); c.stroke(); c.fillStyle = '#e33'; c.beginPath(); c.arc(0, 4, 5, 0, 7); c.fill(); c.restore(); }
 function hud(c, pop_) {
@@ -105,7 +107,7 @@ function card(c, i, s) {
   c.beginPath(); c.roundRect(-470, -150, 940, 300, 40); c.fill(); c.stroke();
   c.fillStyle = cr[0]; c.beginPath(); c.roundRect(-440, -112, 224, 224, 28); c.fill(); blocks(c, -408, -80, 20, cr[1], CPAL);
   c.textAlign = 'left'; fitTxtL(c, m.n.toUpperCase().replace('Ō', 'O'), -180, -30, 104, 620, '#fff');
-  const sub = m.p.toUpperCase() + (m.c ? ' • ' + m.c : m.n === 'Guilherme' ? ' • GUILDA DA FORJA' : ' • SEM CLÃ');
+  const sub = m.p.toUpperCase() + (m.c ? ' • ' + m.c : m.n === 'Guilherme' ? ' • GUILDA DA FORJA' : m.n === '???' ? '' : ' • SEM CLÃ');
   fitTxtL(c, sub, -180, 70, 50, 620, '#ffd400');
   // fita do cargo
   const rc = role === 'HOKAGE' ? '#ffd400' : role === 'FUNDADOR' ? '#ff9f1a' : '#3f7fd6';
@@ -204,6 +206,11 @@ window.renderFrame = function (t) {
   if (key === 'l01') { [14, 15, 16, 17].forEach((i, k) => { const s = pop(lt - 0.8 - k * 0.3, 0.25); if (s <= 0) return; const [x, y] = S(LOTS[i][0], LOTS[i][1]); const r = 6 * cm.s * s; ctx.save(); ctx.setLineDash([14, 10]); ctx.lineDashOffset = -t * 50; ctx.lineWidth = 6; ctx.strokeStyle = Math.floor(t * 3 + i) % 2 ? '#ffd400' : '#fff'; ctx.strokeRect(x - r, y - r, 2 * r, 2 * r); ctx.restore(); txt(ctx, '?', x, y, 44 * s, '#fff', true); });
     const s = pop(lt - 0.5, 0.3); if (s > 0) { ctx.save(); ctx.translate(540, 330); ctx.scale(s, s); ctx.fillStyle = '#ff3b30'; ctx.strokeStyle = '#111'; ctx.lineWidth = 10; ctx.beginPath(); ctx.roundRect(-330, -60, 660, 120, 60); ctx.fill(); ctx.stroke(); txt(ctx, '+4 NINJAS NOVOS!', 0, 6, 62, '#fff'); ctx.restore(); } }
   if (ri >= 0) card(ctx, ri, pop(lt - 0.3, 0.3));
+  if (key === 'rv') { const v = mk('rv', 'v') + 0.3;
+    for (const i of [18, 19]) { if (t < BORN(i)) continue; const [x, y] = S(LOTS[i][0], LOTS[i][1]); ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, y, 5, x, y, 15 * cm.s); g.addColorStop(0, 'rgba(170,120,255,0.5)'); g.addColorStop(1, 'rgba(120,60,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 15 * cm.s, 0, 7); ctx.fill(); ctx.restore(); }
+    card(ctx, 18, pop(lt - v, 0.3));
+    if (lt > mk('rv', 'q')) { const s = pop(lt - mk('rv', 'q'), 0.3); ctx.save(); ctx.translate(540, 700); ctx.scale(s, s); txt(ctx, 'QUEM SERÃO?', 0, 0, 110, '#c9a6ff'); ctx.restore(); }
+    const s2 = pop(lt - v - 1.2, 0.3); if (s2 > 0) { ctx.save(); ctx.translate(540, 1380); ctx.scale(s2, s2); ctx.fillStyle = '#ff3b30'; ctx.strokeStyle = '#111'; ctx.lineWidth = 10; ctx.beginPath(); ctx.roundRect(-330, -60, 660, 120, 60); ctx.fill(); ctx.stroke(); txt(ctx, '20 MORADORES!', 0, 6, 64, '#fff'); ctx.restore(); } }
   if (key === 'l02') { HY.forEach((i, k) => { const s = pop(lt - 0.6 - k * 0.2, 0.3); if (s <= 0) return; const [x, y] = S(LOTS[i][0], LOTS[i][1]); ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, y, 5, x, y, 16 * cm.s); g.addColorStop(0, 'rgba(120,190,255,0.55)'); g.addColorStop(1, 'rgba(80,150,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 16 * cm.s, 0, 7); ctx.fill(); ctx.restore(); });
     const s = pop(lt - 0.3, 0.3); if (s > 0) { ctx.save(); ctx.translate(540, 360); ctx.scale(s, s); ctx.fillStyle = 'rgba(10,16,32,0.86)'; ctx.strokeStyle = CLANS.HYUGA[0]; ctx.lineWidth = 10; ctx.beginPath(); ctx.roundRect(-400, -110, 800, 220, 40); ctx.fill(); ctx.stroke();
       ctx.fillStyle = CLANS.HYUGA[0]; ctx.beginPath(); ctx.roundRect(-370, -80, 160, 160, 24); ctx.fill(); blocks(ctx, -346, -56, 14, CLANS.HYUGA[1], CPAL); fitTxtL(ctx, 'CLÃ HYUGA', -170, -30, 80, 520, '#fff'); fitTxtL(ctx, Math.min(3, Math.max(1, Math.floor((lt - 0.6) / 0.2) + 1)) + ' NINJAS', -170, 50, 64, 520, '#ffd400'); ctx.restore(); } }
