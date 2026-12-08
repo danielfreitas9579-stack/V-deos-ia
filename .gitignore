@@ -51,3 +51,6 @@ video20/audio/lines/
 video21/audio/*.wav
 video21/audio/lines/
 video21/render.log
+video22/audio/*.wav
+video22/audio/lines/
+video22/render.log
