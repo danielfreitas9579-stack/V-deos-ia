@@ -14,6 +14,8 @@ window.MORADORES = [
   { n: 'Guilherme', p: 'Ferreiro', c: '' },
   { n: 'Heitor', p: 'Ninja', c: 'UZUMAKI' },
   { n: 'Henry', p: 'Ninja', c: 'UCHIHA' },
-  { n: 'Gabriel', p: 'Guerreiro', c: 'HYUGA' },
+  { n: 'Vini', p: 'Ninja', c: '' },
+  { n: 'Lelson', p: 'Curandeiro viajante', c: 'SENJU' },
   { n: 'Kōen', p: 'Ninja', c: 'HYUGA' },
+  { n: 'Gabriel', p: 'Guerreiro', c: 'HYUGA' },
 ];

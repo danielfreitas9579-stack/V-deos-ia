@@ -27,13 +27,14 @@ const BORN = i => i < 14 ? -10 : C[SI('r' + i)] + 0.25;
 // lugar da escola: primeiro lote livre com espaço grande
 let SCH = LOTS.slice(14).find(([x, y]) => PIX.isOpen(x, y, 10)) || LOTS[18];
 const HSP = LOTS.slice(NR).find(([x, y]) => PIX.isOpen(x, y, 10) && Math.hypot(x - SCH[0], y - SCH[1]) > 30 && !(Math.abs(x - SCH[0]) < 20 && Math.abs(y - SCH[1]) < 20)) || LOTS[NR + 8];
+window.SCH = SCH; window.HSP = HSP;
 const FREE = LOTS.slice(NR).find(([x, y]) => Math.hypot(x - SCH[0], y - SCH[1]) > 18 && Math.hypot(x - HSP[0], y - HSP[1]) > 18);
 const TOWN = (() => { let x = 0, y = 0; for (let i = 0; i < NR; i++) { x += LOTS[i][0]; y += LOTS[i][1]; } return [x / NR, y / NR]; })();
 // câmera: [tempo, cx, cy, largura, duração da transição]
 const L = (i, dy = 6) => [LOTS[i][0], LOTS[i][1] + dy];
 const MID = (a, b) => [(LOTS[a][0] + LOTS[b][0]) / 2, (LOTS[a][1] + LOTS[b][1]) / 2 + 6];
-const HY = [0, 14, 15], HYC = (() => { let x = 0, y = 0; HY.forEach(i => { x += LOTS[i][0]; y += LOTS[i][1]; }); return [x / 3, y / 3 + 6]; })();
-const KF = [[0, TOWN[0], TOWN[1], 300, 1], [1.4, TOWN[0], TOWN[1], 180, 1.6], [C[SI('r14')], ...L(14), 104, 0.9], [C[SI('r15')], ...L(15), 104, 0.9],
+const HY = [0, 16, 17], HYC = (() => { let x = 0, y = 0; HY.forEach(i => { x += LOTS[i][0]; y += LOTS[i][1]; }); return [x / 3, y / 3 + 6]; })();
+const KF = [[0, TOWN[0], TOWN[1], 300, 1], [C[SI('l01')], TOWN[0], TOWN[1], 300, 1], [C[SI('l01')] + 0.3, TOWN[0], TOWN[1], 180, 1.4], ...['r14', 'r15', 'r16', 'r17'].map((k, j) => [C[SI(k)], ...L(14 + j), 104, 0.9]),
   [C[SI('l02')], ...HYC, 150, 1.1], [C[SI('l03')], ...MID(5, 7), 110, 1.1], [C[SI('l04')], HSP[0], HSP[1] + 4, 116, 1.2], [C[SI('l05')], HSP[0], HSP[1] + 4, 150, 1.0],
   [C[SI('l06')], TOWN[0], TOWN[1], 170, 1.2], [C[SI('l07')], TOWN[0], TOWN[1] - 10, 200, 1.2], [C[SI('l08')], 160, 300, 300, 1.4]];
 function cam(t) {
@@ -63,14 +64,17 @@ function pages(key, texts) {
   return texts.map((s, j) => { const st = lead - 0.1 + dur * acc / tot; acc += wcn[j]; return [st, s]; });
 }
 const CAP = {
-  l00: ['*PIXEL NINJA*... EPISÓDIO *3*!'],
-  l01: ['A ALDEIA *CRESCEU*...', 'CHEGARAM *2 NINJAS NOVOS*!'],
-  r14: ['*GABRIEL*.', 'O *GUERREIRO MAIS FORTE* DO CLÃ *HYUGA*!'],
-  r15: ['E *KOEN*.', 'NINJA DO CLÃ *HYUGA* TAMBÉM!'],
+  l00: ['*PIXEL NINJA*... EPISÓDIO *3*!', 'BORA DAR UMA *VOLTA* NA ALDEIA?'],
+  lw: ['OLHA SÓ... A *ESCOLA NINJA*...', 'AS *CASAS* DE CADA MORADOR...', 'TÁ FICANDO *LINDA*!'],
+  l01: ['E A ALDEIA *CRESCEU*...', 'CHEGARAM *4 NINJAS NOVOS*!'],
+  r14: ['*VINI*.', '*NINJA*!', 'PEDIU TANTO PRA ENTRAR... QUE *ENTROU*!'],
+  r15: ['*LELSON*.', '*CURANDEIRO VIAJANTE* DO CLÃ *SENJU*!'],
+  r16: ['*KOEN*.', 'NINJA DO CLÃ *HYUGA*!'],
+  r17: ['E *GABRIEL*.', 'O *GUERREIRO MAIS FORTE* DO CLÃ *HYUGA*!'],
   l02: ['AGORA O CLÃ *HYUGA* TEM *3 NINJAS*...', 'JUNTO COM O *HOKAGE*, *WAKIYA*!'],
   l03: ['E *BRUNO* E *RIAN*...', 'VIRARAM *DUPLA*!', 'IGUAL *ITACHI* E *SHISUI*.'],
   l04: ['E A VOTAÇÃO DEU...', '*HOSPITAL*! *4 A 1*.'],
-  l05: ['AGORA *CLARISSY* E *CAETANO*...', 'JÁ TÊM ONDE *TRABALHAR*!'],
+  l05: ['AGORA *CLARISSY*, *CAETANO* E *LELSON*...', 'JÁ TÊM ONDE *TRABALHAR*!'],
   l06: ['MAS A *AKATSUKI*...', 'CONTINUA *DE OLHO*.'],
   l07: ['E AGORA, *NOVA VOTAÇÃO*!', '*ATAQUE DA 10 CAUDAS*...', 'OU UM *PARQUE*?'],
   l08: ['QUER A *SUA CASA*?', '*SEGUE* E COMENTA O SEU *NOME*!'],
@@ -82,11 +86,12 @@ const CLANS = {
   HYUGA: ['#5b8fb0', ['..wwww..', '.w....w.', 'w..ww..w', 'w.w..w.w', 'w.w.ww.w', 'w..w...w', '.w....w.', '..wwww..']],
   UZUMAKI: ['#2563c7', ['........', '..ww....', '.w..w...', 'w....w.w', '.....ww.', 'ww......', '..ww..ww', '....ww..']],
   AKA: ['#1a0c10', ['........', '..rr.rr.', '.rrrrrrr', 'rrwrrrrr', 'rrrrrwrr', '.rrrrrr.', '..r..r..', '........']],
+  NINJA: ['#4a4f5c', ['...ss...', '...ss...', '..ssss..', 'sss..sss', 'sss..sss', '..ssss..', '...ss...', '...ss...']],
   FORJA: ['#6b4a2e', ['........', '.ssssss.', '.ssssss.', '...dd...', '...dd...', '...dd...', '...dd...', '...dd...']],
 };
 const CPAL = { f: '#ff5a2a', y: '#ffd23f', g: '#5fd06a', b: '#7a4a2a', w: '#ffffff', r: '#e01a2e', s: '#b8bcc6', d: '#8a5a34' };
 function blocks(c, x, y, s, rows, pal) { rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const k = r[i]; if (k === '.') continue; c.fillStyle = pal[k]; c.fillRect(x + i * s, y + j * s, s, s); } }); }
-const crestOf = i => M[i].c ? M[i].c : (M[i].n === 'Lonely' ? 'AKA' : 'FORJA');
+const crestOf = i => M[i].c ? M[i].c : M[i].n === 'Lonely' ? 'AKA' : M[i].n === 'Guilherme' ? 'FORJA' : 'NINJA';
 const roleOf = i => i === 0 ? 'HOKAGE' : i < 10 ? 'FUNDADOR' : 'MORADOR';
 function crown(c, x, y, s) { c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = '#ffd400'; c.strokeStyle = '#111'; c.lineWidth = 5; c.beginPath(); c.moveTo(-26, 14); c.lineTo(-30, -14); c.lineTo(-14, 0); c.lineTo(0, -20); c.lineTo(14, 0); c.lineTo(30, -14); c.lineTo(26, 14); c.closePath(); c.fill(); c.stroke(); c.fillStyle = '#e33'; c.beginPath(); c.arc(0, 4, 5, 0, 7); c.fill(); c.restore(); }
 function hud(c, pop_) {
@@ -100,7 +105,7 @@ function card(c, i, s) {
   c.beginPath(); c.roundRect(-470, -150, 940, 300, 40); c.fill(); c.stroke();
   c.fillStyle = cr[0]; c.beginPath(); c.roundRect(-440, -112, 224, 224, 28); c.fill(); blocks(c, -408, -80, 20, cr[1], CPAL);
   c.textAlign = 'left'; fitTxtL(c, m.n.toUpperCase().replace('Ō', 'O'), -180, -30, 104, 620, '#fff');
-  const sub = m.p.toUpperCase() + (m.c ? ' • ' + m.c : m.n === 'Lonely' ? ' • SEM CLÃ' : ' • GUILDA DA FORJA');
+  const sub = m.p.toUpperCase() + (m.c ? ' • ' + m.c : m.n === 'Guilherme' ? ' • GUILDA DA FORJA' : ' • SEM CLÃ');
   fitTxtL(c, sub, -180, 70, 50, 620, '#ffd400');
   // fita do cargo
   const rc = role === 'HOKAGE' ? '#ffd400' : role === 'FUNDADOR' ? '#ff9f1a' : '#3f7fd6';
@@ -154,6 +159,16 @@ window.renderFrame = function (t) {
   const si = C.findLastIndex(c0 => t >= c0), lt = t - C[si], key = KEYS[si];
   const ri = key[0] === 'r' ? +key.slice(1) : -1;
   const nBorn = M.filter((_, i) => t >= BORN(i)).length;
+  if (si <= 1) {
+    const g = render3D(si, lt, D[si], t); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(g, 0, 0, W, H);
+    const v = ctx.createRadialGradient(540, 960, 500, 540, 960, 1150); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.35)'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+    if (si === 0) { const s = pop(t - 0.5, 0.35) * (1 - prog(lt, 3.6, 4.2)); if (s > 0) { ctx.save(); ctx.globalAlpha = Math.min(1, s); ctx.translate(540, 720); ctx.scale(s, s); ctx.rotate(-0.04); txt(ctx, 'PIXEL NINJA', 0, 0, 140, '#fff'); txt(ctx, 'EPISÓDIO 3', 0, 130, 86, '#fff', true); ctx.restore(); } }
+    else { const s = pop(lt - 0.3, 0.3); if (s > 0) { ctx.save(); ctx.translate(540, 300); ctx.scale(s, s); ctx.fillStyle = 'rgba(10,20,40,0.75)'; ctx.beginPath(); ctx.roundRect(-330, -56, 660, 112, 56); ctx.fill(); txt(ctx, 'TOUR PELA ALDEIA', 0, 4, 60, '#fff', true); ctx.restore(); } }
+    hud(ctx, 14);
+    const pg0 = PAGES[si].filter(p => lt >= p[0]).pop(); if (pg0) caption(ctx, pg0[1], lt - pg0[0]);
+    if (si === 1 && lt > D[1] - 0.25) { ctx.fillStyle = `rgba(255,255,255,${prog(lt, D[1] - 0.25, D[1])})`; ctx.fillRect(0, 0, W, H); }
+    return;
+  }
   // mundo
   const gl = LOTS[11];
   const hP = si === SI('l04') ? prog(lt, mk('l04', 'esc') - 1.3, mk('l04', 'esc')) : si > SI('l04') ? 1 : 0;
@@ -178,17 +193,16 @@ window.renderFrame = function (t) {
   const tagF = clamp(cm.s * 3.6, 22, 34);
   const order = [...Array(NR).keys()].filter(i => i !== ri).concat(ri >= 0 ? [ri] : []);
   for (const i of order) { const b = pop(t - BORN(i) - 0.15, 0.3); if (b <= 0) continue; const l = LOTS[i]; const [x, y] = S(l[0], l[1] - 8); if (x < -80 || x > W + 80 || y < -80 || y > H + 80) continue;
-    const cur = i === ri || (key === 'l02' && HY.includes(i) && lt > 0.6 + HY.indexOf(i) * 0.2) || (key === 'l03' && (i === 5 || i === 7)) || (key === 'l05' && (i === 8 || i === 9)), aka = false;
+    const cur = i === ri || (key === 'l02' && HY.includes(i) && lt > 0.6 + HY.indexOf(i) * 0.2) || (key === 'l03' && (i === 5 || i === 7)) || (key === 'l05' && (i === 8 || i === 9 || i === 15)), aka = false;
     const f = cur ? tagF * 1.35 : ri >= 0 ? tagF * 0.72 : tagF; ctx.save(); ctx.translate(x, y); ctx.scale(b, b); ctx.font = `${f}px Inter`; const w = ctx.measureText(M[i].n).width + f * 0.9;
     ctx.fillStyle = aka ? 'rgba(160,10,25,0.9)' : cur ? 'rgba(255,212,0,0.95)' : 'rgba(0,0,0,0.62)'; ctx.beginPath(); ctx.roundRect(-w / 2, -f * 0.75, w, f * 1.4, f * 0.7); ctx.fill();
     ctx.fillStyle = cur ? '#111' : '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(M[i].n, 0, 0);
     if (i < 10) crown(ctx, 0, -f * 1.25, (i === 0 ? 0.9 : 0.6) * f / 30);
     ctx.restore(); }
   // camadas por cena
-  if (si === 0) { const s = pop(t - 0.5, 0.35); if (s > 0) { ctx.save(); ctx.translate(540, 720); ctx.scale(s, s); ctx.rotate(-0.04); txt(ctx, 'PIXEL NINJA', 0, 0, 140, '#fff'); txt(ctx, 'EPISÓDIO 3', 0, 130, 86, '#fff', true); ctx.restore(); } }
   hud(ctx, nBorn);
-  if (key === 'l01') { [14, 15].forEach((i, k) => { const s = pop(lt - 0.8 - k * 0.3, 0.25); if (s <= 0) return; const [x, y] = S(LOTS[i][0], LOTS[i][1]); const r = 6 * cm.s * s; ctx.save(); ctx.setLineDash([14, 10]); ctx.lineDashOffset = -t * 50; ctx.lineWidth = 6; ctx.strokeStyle = Math.floor(t * 3 + i) % 2 ? '#ffd400' : '#fff'; ctx.strokeRect(x - r, y - r, 2 * r, 2 * r); ctx.restore(); txt(ctx, '?', x, y, 44 * s, '#fff', true); });
-    const s = pop(lt - 0.5, 0.3); if (s > 0) { ctx.save(); ctx.translate(540, 330); ctx.scale(s, s); ctx.fillStyle = '#ff3b30'; ctx.strokeStyle = '#111'; ctx.lineWidth = 10; ctx.beginPath(); ctx.roundRect(-330, -60, 660, 120, 60); ctx.fill(); ctx.stroke(); txt(ctx, '+2 NINJAS NOVOS!', 0, 6, 62, '#fff'); ctx.restore(); } }
+  if (key === 'l01') { [14, 15, 16, 17].forEach((i, k) => { const s = pop(lt - 0.8 - k * 0.3, 0.25); if (s <= 0) return; const [x, y] = S(LOTS[i][0], LOTS[i][1]); const r = 6 * cm.s * s; ctx.save(); ctx.setLineDash([14, 10]); ctx.lineDashOffset = -t * 50; ctx.lineWidth = 6; ctx.strokeStyle = Math.floor(t * 3 + i) % 2 ? '#ffd400' : '#fff'; ctx.strokeRect(x - r, y - r, 2 * r, 2 * r); ctx.restore(); txt(ctx, '?', x, y, 44 * s, '#fff', true); });
+    const s = pop(lt - 0.5, 0.3); if (s > 0) { ctx.save(); ctx.translate(540, 330); ctx.scale(s, s); ctx.fillStyle = '#ff3b30'; ctx.strokeStyle = '#111'; ctx.lineWidth = 10; ctx.beginPath(); ctx.roundRect(-330, -60, 660, 120, 60); ctx.fill(); ctx.stroke(); txt(ctx, '+4 NINJAS NOVOS!', 0, 6, 62, '#fff'); ctx.restore(); } }
   if (ri >= 0) card(ctx, ri, pop(lt - 0.3, 0.3));
   if (key === 'l02') { HY.forEach((i, k) => { const s = pop(lt - 0.6 - k * 0.2, 0.3); if (s <= 0) return; const [x, y] = S(LOTS[i][0], LOTS[i][1]); ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, y, 5, x, y, 16 * cm.s); g.addColorStop(0, 'rgba(120,190,255,0.55)'); g.addColorStop(1, 'rgba(80,150,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 16 * cm.s, 0, 7); ctx.fill(); ctx.restore(); });
     const s = pop(lt - 0.3, 0.3); if (s > 0) { ctx.save(); ctx.translate(540, 360); ctx.scale(s, s); ctx.fillStyle = 'rgba(10,16,32,0.86)'; ctx.strokeStyle = CLANS.HYUGA[0]; ctx.lineWidth = 10; ctx.beginPath(); ctx.roundRect(-400, -110, 800, 220, 40); ctx.fill(); ctx.stroke();
@@ -204,7 +218,7 @@ window.renderFrame = function (t) {
       const [x, y] = S(HSP[0], HSP[1] - 20); const s2 = pop(lt - e - 0.3, 0.3); if (s2 > 0) { ctx.save(); ctx.translate(x, y - 40); ctx.scale(s2, s2); txt(ctx, 'CONSTRUÍDO!', 0, 0, 76, '#fff', true); ctx.restore(); } }
     else { const s = pop(lt - 0.2, 0.3); if (s > 0) { ctx.save(); ctx.translate(540, 360); ctx.scale(s, s); txt(ctx, 'RESULTADO DA', 0, -50, 80, '#fff'); txt(ctx, 'VOTAÇÃO...', 0, 50, 100, '#fff', true); ctx.restore(); } } }
   if (key === 'l05') { const s = pop(lt - 0.5, 0.3); if (s > 0) { ctx.save(); ctx.translate(540, 360); ctx.scale(s, s); ctx.fillStyle = 'rgba(10,16,32,0.86)'; ctx.strokeStyle = '#e33b3b'; ctx.lineWidth = 10; ctx.beginPath(); ctx.roundRect(-440, -110, 880, 220, 40); ctx.fill(); ctx.stroke();
-      txt(ctx, 'EQUIPE DO HOSPITAL', 0, -38, 62, '#fff', true); txt(ctx, 'CLARISSY  +  CAETANO', 0, 45, 54, '#fff'); ctx.restore(); } }
+      txt(ctx, 'EQUIPE DO HOSPITAL', 0, -38, 62, '#fff', true); fitTxt(ctx, 'CLARISSY + CAETANO + LELSON', 0, 45, 50, 820, '#fff'); ctx.restore(); } }
   if (key === 'l06') { const dk = prog(lt, 0.1, 0.8); ctx.fillStyle = `rgba(70,0,12,${0.5 * dk})`; ctx.fillRect(0, 0, W, H);
     const s1 = pop(lt - 0.3, 0.35); if (s1 > 0) { ctx.save(); ctx.translate(540, 520); ctx.scale(s1, s1); ctx.fillStyle = '#0b0b10'; ctx.strokeStyle = '#7a0f1a'; ctx.lineWidth = 10; ctx.beginPath(); ctx.roundRect(-300, -180, 600, 360, 40); ctx.fill(); ctx.stroke();
       blocks(ctx, -80, -150, 20, CLANS.AKA[1], CPAL); txt(ctx, 'AKATSUKI', 0, 90, 80, '#ff2a3c'); ctx.restore(); }
@@ -226,6 +240,6 @@ window.renderFrame = function (t) {
   if (lt < 0.1 && si > 0) { ctx.fillStyle = `rgba(255,255,255,${0.5 * (1 - lt / 0.1)})`; ctx.fillRect(0, 0, W, H); }
 };
 window.getInfo = () => ({ total: TOTAL, scenes: D.map((d, i) => [C[i], d]) });
-Promise.all([document.fonts.load('100px Luckiest'), document.fonts.load('40px Inter')]).then(() => { window.READY = true; renderFrame(+(location.hash.slice(1) || 0)); });
+Promise.all([document.fonts.load('100px Luckiest'), document.fonts.load('40px Inter')]).then(() => { const sc = document.createElement('script'); sc.type = 'module'; sc.src = 'world3d.js'; document.body.appendChild(sc); const w = () => window.READY3D ? (window.READY = true, renderFrame(+(location.hash.slice(1) || 0))) : setTimeout(w, 50); w(); });
 </script>
 </body></html>

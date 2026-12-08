@@ -3,7 +3,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), { spaw
 const root = __dirname, FPS = 30;
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { 'Content-Type': f.endsWith('.html') ? 'text/html' : f.endsWith('.js') ? 'text/javascript' : 'font/woff2' }); r.end(d); } }); }).listen(8880);
 (async () => {
-  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
+  const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
   p.on('pageerror', e => console.log('ERR', e.message));
   await p.goto('http://localhost:8880/index.html'); await p.waitForFunction('window.READY');
   const { total } = await p.evaluate('getInfo()'); const N = Math.ceil(total * FPS);

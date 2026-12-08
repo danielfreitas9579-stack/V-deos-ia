@@ -120,5 +120,5 @@ const PIX = (() => {
     for (let k = 0; k < 4; k++) cloud(c, ((t * 6 + k * 110) % (WW + 120)) - 60, 60 + k * 130, 0.9 + (k % 2) * 0.3);
     c.fillStyle = 'rgba(255,150,90,0.07)'; c.fillRect(0, 0, WW, WH); // luz de fim de tarde
   }
-  return { drawWorld, lots: lotSet, T, house, hashName, px, isOpen };
+  return { drawWorld, lots: lotSet, T, house, hashName, px, isOpen, terrain, trees, ROOFS };
 })();

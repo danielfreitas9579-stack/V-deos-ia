@@ -13,14 +13,17 @@ def say(text, sp, tag):
     a, r = sf.read(fx); return a, r
 # cada fala = lista de (texto, pausa depois, marca)
 LINES = {
-    'l00': [('Píxel Ninja... episódio três!', 0, None)],
-    'l01': [('A aldeia cresceu...', 0.2, None), ('chegaram dois ninjas novos!', 0, None)],
-    'r14': [('Gabriel.', 0.12, None), ('O guerreiro mais forte do clã Riúga!', 0, None)],
-    'r15': [('E Kôen.', 0.12, None), ('Ninja do clã Riúga também!', 0, None)],
+    'l00': [('Píxel Ninja... episódio três!', 0.3, None), ('Bora dar uma volta na aldeia?', 0, None)],
+    'lw': [('Olha só... a escola ninja...', 0.35, None), ('as casas de cada morador...', 0.35, None), ('tá ficando linda!', 0, None)],
+    'l01': [('E a aldeia cresceu...', 0.2, None), ('chegaram quatro ninjas novos!', 0, None)],
+    'r14': [('Víni.', 0.12, None), ('Ninja!', 0.15, None), ('Pediu tanto pra entrar... que entrou!', 0, None)],
+    'r15': [('Lélson.', 0.12, None), ('Curandeiro viajante do clã Sendju!', 0, None)],
+    'r16': [('Kôen.', 0.12, None), ('Ninja do clã Riúga!', 0, None)],
+    'r17': [('E Gabriel.', 0.12, None), ('O guerreiro mais forte do clã Riúga!', 0, None)],
     'l02': [('Agora o clã Riúga tem três ninjas...', 0.2, None), ('junto com o Rokague, Uakíya!', 0, None)],
     'l03': [('E Bruno e Rian...', 0.2, None), ('viraram dupla!', 0.2, 'dp'), ('Igual Itátchi e Xisúi.', 0, None)],
     'l04': [('E a votação deu...', 0.35, None), ('hospital!', 0.2, 'esc'), ('Quatro a um.', 0, None)],
-    'l05': [('Agora Clarissi e Caetano...', 0.15, None), ('já têm onde trabalhar!', 0, None)],
+    'l05': [('Agora Clarissi, Caetano e Lélson...', 0.15, None), ('já têm onde trabalhar!', 0, None)],
     'l06': [('Mas a Akatsuki...', 0.3, None), ('continua de olho.', 0, None)],
     'l07': [('E agora, nova votação!', 0.25, None), ('Ataque da dez caudas...', 0.35, 'm'), ('ou um parque?', 0, 'h')],
     'l08': [('Quer a sua casa?', 0.1, None), ('Segue e comenta o seu nome!', 0, None)],
