@@ -1,0 +1,21 @@
+PIXEL NINJA — como adicionar os moradores (ep. 2 em diante)
+
+1) Junte os comentários de quem SEGUE o perfil, na ordem em que comentaram.
+   Formato pedido no vídeo:  NOME - O QUE QUER SER - CLÃ
+   Clãs: Uchiha, Senju, Hyuga ou Uzumaki.
+
+2) Me mande a lista nessa ordem. Exemplo:
+   1. Lucas - ferreiro - Uchiha
+   2. Bia - curandeira - Hyuga
+   ...
+   - Os 10 primeiros = FUNDADORES (ganham coroa).
+   - O 1º de todos = HOKAGE (coroa grande, líder da aldeia).
+
+3) Me mande também a contagem de votos: ESCOLA NINJA x PREFEITURA.
+   A vencedora é construída no próximo episódio.
+
+4) Eu coloco cada nome em moradores.js (window.MORADORES = [...]),
+   cada pessoa ganha uma casinha com o nome em cima, e gero o novo vídeo.
+
+Próximos episódios (ideia): casas dos moradores + Hokage + construção vencedora.
+Mais pra frente: episódio da Akatsuki (entrada pelo duelo) — ainda não revelado.

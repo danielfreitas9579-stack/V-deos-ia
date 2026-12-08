@@ -110,13 +110,15 @@ const PIX = (() => {
     // cais na praia sul
     px(c, 150, 500, '#8a5a34', 4, 18); for (let k = 0; k < 6; k++) px(c, 149, 502 + k * 3, '#6b4428', 6, 1);
     torii(c, 149, 496);
-    trees.forEach(([x, y, k]) => { if (used.some(([lx, ly]) => Math.abs(x - lx) < 8 && Math.abs(y - ly) < 8)) return; tree(c, x, y, k); });
+    const clr = opts.clear || []; trees.forEach(([x, y, k]) => { if (used.some(([lx, ly]) => Math.abs(x - lx) < 8 && Math.abs(y - ly) < 8)) return; if (clr.some(([cx2, cy2, r]) => Math.abs(x - cx2) < r && Math.abs(y - cy2) < r)) return; tree(c, x, y, k); });
+    if (opts.pre) opts.pre(c, t);
     residents.forEach((n, i) => { const l = lotSet[i]; if (!l) return; const born = opts.born ? opts.born(i) : 1; if (born <= 0) return; house(c, l[0], l[1], n, born, t); });
+    if (opts.post) opts.post(c, t);
     // barco, pássaros e nuvens
     const bt = t * 4; boat(c, Math.round(250 - (bt % 200)), 520 + Math.round(Math.sin(t) * 1));
     for (let k = 0; k < 4; k++) bird(c, Math.round((t * 14 + k * 70) % (WW + 40)) - 20, 120 + k * 9 + Math.round(Math.sin(t * 2 + k) * 2), t + k);
     for (let k = 0; k < 4; k++) cloud(c, ((t * 6 + k * 110) % (WW + 120)) - 60, 60 + k * 130, 0.9 + (k % 2) * 0.3);
     c.fillStyle = 'rgba(255,150,90,0.07)'; c.fillRect(0, 0, WW, WH); // luz de fim de tarde
   }
-  return { drawWorld, lots: lotSet, T, house, hashName };
+  return { drawWorld, lots: lotSet, T, house, hashName, px, isOpen };
 })();
