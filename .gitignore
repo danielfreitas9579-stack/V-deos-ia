@@ -55,3 +55,6 @@ video22/audio/*.wav
 video22/audio/lines/
 video22/render.log
 video22/out/segs/
+video23/audio/*.wav
+video23/audio/lines/
+video23/render.log
