@@ -28,7 +28,8 @@ const BORN = i => i < 20 ? -10 : C[SI('r' + i)] + 0.25;
 const LOTS0 = LOTS.slice();
 const SCH = LOTS0.slice(14).find(([x, y]) => PIX.isOpen(x, y, 10)) || LOTS0[18];
 const HSP = LOTS0.slice(20).find(([x, y]) => PIX.isOpen(x, y, 10) && Math.hypot(x - SCH[0], y - SCH[1]) > 30 && !(Math.abs(x - SCH[0]) < 20 && Math.abs(y - SCH[1]) < 20)) || LOTS0[28];
-const ANB = LOTS0.slice(20).find(([x, y]) => PIX.isOpen(x, y, 8) && Math.hypot(x - SCH[0], y - SCH[1]) > 26 && Math.hypot(x - HSP[0], y - HSP[1]) > 26) || LOTS0[34];
+const TC0 = (() => { let x = 0, y = 0; for (let i = 0; i < 20; i++) { x += LOTS0[i][0]; y += LOTS0[i][1]; } return [x / 20, y / 20]; })();
+const ANB = LOTS0.filter(([x, y]) => PIX.isOpen(x, y, 6)).sort((a, b) => Math.hypot(b[0] - TC0[0], b[1] - TC0[1]) - Math.hypot(a[0] - TC0[0], a[1] - TC0[1]))[0];
 { const SP = [SCH, HSP, ANB], keep = LOTS0.filter(([x, y]) => SP.every(([a, b]) => Math.abs(x - a) > 11 || Math.abs(y - b) > 11)); LOTS.length = 0; keep.forEach(l => LOTS.push(l)); }
 window.SCH = SCH; window.HSP = HSP; window.ANB = ANB;
 const FREE = LOTS[NR];
@@ -36,7 +37,7 @@ const TOWN = (() => { let x = 0, y = 0; for (let i = 0; i < NR; i++) { x += LOTS
 // câmera: [tempo, cx, cy, largura, duração da transição]
 const MID = (a, b) => [(LOTS[a][0] + LOTS[b][0]) / 2, (LOTS[a][1] + LOTS[b][1]) / 2 + 6];
 const L = (i, dy = 6) => [LOTS[i][0], LOTS[i][1] + dy];
-const KF = [[0, TOWN[0], TOWN[1], 300, 1], [C[SI('l01')], ANB[0], ANB[1] + 4, 116, 1.2], [C[SI('l02')], ...L(3), 100, 1.0], [C[SI('l03')], TOWN[0], TOWN[1] + 6, 190, 1.2],
+const KF = [[0, TOWN[0], TOWN[1], 300, 1], [C[SI('l01')], (TC0[0] + ANB[0]) / 2, (TC0[1] + ANB[1]) / 2, Math.min(320, Math.max(160, Math.abs(TC0[0] - ANB[0]) * 1.5, Math.abs(TC0[1] - ANB[1]) * 0.9)), 1.2], [C[SI('l01')] + 3.6, ANB[0], ANB[1] + 4, 116, 1.3], [C[SI('l02')], ...L(3), 100, 1.0], [C[SI('l03')], TOWN[0], TOWN[1] + 6, 190, 1.2],
   ...['r20', 'r21', 'r22', 'r23', 'r24'].map((k, j) => [C[SI(k)], ...L(20 + j), 104, 0.9]),
   [C[SI('l04')], TOWN[0], TOWN[1], 200, 1.2], [C[SI('l05')], TOWN[0], TOWN[1], 220, 1.2], [C[SI('l06')], TOWN[0], TOWN[1] - 10, 200, 1.2], [C[SI('l07')], 160, 300, 300, 1.4]];
 function cam(t) {
@@ -212,9 +213,13 @@ window.renderFrame = function (t) {
   const BTN = (y, label, col = '#ff3b30', w = 330) => { ctx.fillStyle = col; ctx.strokeStyle = '#111'; ctx.lineWidth = 10; ctx.beginPath(); ctx.roundRect(-w, y - 60, 2 * w, 120, 60); ctx.fill(); ctx.stroke(); txt(ctx, label, 0, y + 6, 62, '#fff'); };
   const PANEL = (w, h, col) => { ctx.fillStyle = 'rgba(10,16,32,0.88)'; ctx.strokeStyle = col; ctx.lineWidth = 10; ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 40); ctx.fill(); ctx.stroke(); };
   if (key === 'l01') { const e = mk('l01', 'esc');
+    const dl = prog(lt, 2.0, 3.0) * (1 - prog(lt, 3.6, 4.0)); if (dl > 0) { const [ax, ay] = S(TC0[0], TC0[1]), [bx, by] = S(ANB[0], ANB[1]);
+      ctx.save(); ctx.globalAlpha = Math.min(1, dl * 1.5); ctx.setLineDash([26, 18]); ctx.lineDashOffset = -t * 80; ctx.lineWidth = 12; ctx.strokeStyle = '#ffd400'; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(lerp(ax, bx, Math.min(1, dl * 1.2)), lerp(ay, by, Math.min(1, dl * 1.2))); ctx.stroke(); ctx.setLineDash([]);
+      txt(ctx, 'ALDEIA', clamp(ax + 250, 200, 880), ay - 20, 60, '#fff'); if (dl > 0.8) txt(ctx, 'BASE DA ANBU', clamp(bx + 230, 220, 860), by + 60, 54, '#ff5a4a');
+      txt(ctx, 'MUITO LONGE DA ALDEIA!', 540, 820, 68, '#fff', true); ctx.restore(); }
     if (lt > e) { const s = pop(lt - e, 0.3); ctx.save(); ctx.translate(540, 360); ctx.scale(s, s); PANEL(920, 300, '#c0392b');
       fitTxt(ctx, 'CENTRO DA ANBU', 0, -60, 96, 840, '#fff', true); txt(ctx, '7  x  0', 0, 50, 90, '#fff'); fitTxt(ctx, 'PARQUE', 0, 115, 40, 400, '#9ab'); ctx.restore();
-      const s2 = pop(lt - e - 0.6, 0.3); if (s2 > 0) { ctx.save(); ctx.translate(540, 1150); ctx.scale(s2, s2); PANEL(880, 330, '#55595f'); txt(ctx, 'BASE SECRETA NO SUBSOLO', 0, -120, 48, '#fff', true); blocks(ctx, -22 * 18, -80, 36, CUT, CPAL2); ctx.restore(); } }
+      const s2 = pop(lt - 4.6, 0.3); if (s2 > 0) { ctx.save(); ctx.translate(540, 1150); ctx.scale(s2, s2); PANEL(880, 330, '#55595f'); txt(ctx, 'BASE SECRETA NO SUBSOLO', 0, -120, 48, '#fff', true); blocks(ctx, -22 * 18, -80, 36, CUT, CPAL2); ctx.restore(); } }
     else { const s = pop(lt - 0.2, 0.3); if (s > 0) { ctx.save(); ctx.translate(540, 360); ctx.scale(s, s); txt(ctx, 'RESULTADO DA', 0, -50, 80, '#fff'); txt(ctx, 'VOTAÇÃO...', 0, 50, 100, '#fff', true); ctx.restore(); } } }
   if (key === 'l02') { card(ctx, 3, pop(lt - 0.3, 0.3)); if (lt > mk('l02', 'kz')) { const s = pop(lt - mk('l02', 'kz'), 0.3); ctx.save(); ctx.translate(540, 700); ctx.scale(s, s); ctx.rotate(-0.05);
       ctx.fillStyle = '#f2efe8'; ctx.strokeStyle = '#111'; ctx.lineWidth = 8; ctx.beginPath(); ctx.ellipse(0, -10, 80, 100, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#111'; ctx.fillRect(-48, -30, 30, 14); ctx.fillRect(18, -30, 30, 14); ctx.fillStyle = '#c0392b'; ctx.fillRect(-6, -80, 12, 40); ctx.fillRect(-40, 30, 80, 10);
