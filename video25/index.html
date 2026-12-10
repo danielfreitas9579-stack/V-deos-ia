@@ -70,6 +70,8 @@ const CAP = {
   l00: ['*PIXEL NINJA*... EPISÓDIO *4*!'],
   l01: ['E A VOTAÇÃO DEU...', '*CENTRO DA ANBU*, NO *SUBSOLO*!', '*7 A 0*!'],
   l02: ['E QUEM COMANDA A *ANBU*...', 'É O *KAZER*!'],
+  ua: ['ENQUANTO ISSO...', 'LÁ EMBAIXO, NO *CENTRO DA ANBU*...'],
+  k: ['*ATENÇÃO*, AGENTES.', 'RECEBEMOS UMA *INFORMAÇÃO*...', 'A *AKATSUKI* ESTÁ DE OLHO NA NOSSA *ALDEIA*.', 'E PODE TER *INFILTRADOS*... ENTRE OS MORADORES.', 'POR ISSO, A PARTIR DE HOJE, A *ANBU VIGIA TUDO*.', '*DIA E NOITE*.', 'SE A *AKATSUKI ATACAR*...', 'A GENTE VAI ESTAR *PRONTO*.'],
   l03: ['E CHEGARAM *5 NINJAS NOVOS*!'],
   r20: ['*WALLA*.', 'DIZ QUE É *NINJA*...', 'MAS QUER SER *INFILTRADO* DA *AKATSUKI*. HUM...'],
   r21: ['*HENRIK*.', 'NINJA DO CLÃ *UZUMAKI*!'],
@@ -176,6 +178,18 @@ window.renderFrame = function (t) {
     hud(ctx, 20);
     const pg0 = PAGES[si].filter(p => lt >= p[0]).pop(); if (pg0) caption(ctx, pg0[1], lt - pg0[0]);
     if (lt > D[0] - 0.25) { ctx.fillStyle = `rgba(255,255,255,${prog(lt, D[0] - 0.25, D[0])})`; ctx.fillRect(0, 0, W, H); }
+    return;
+  }
+  if (key === 'ua' || key === 'k') {
+    const t0 = C[SI('ua')], kt = key === 'k' ? lt - LEADS[si] : -1, env = kt >= 0 ? (TIMING.envk[Math.floor(kt * 30)] || 0) : 0;
+    const g = renderBunker(t - t0, D[SI('ua')] + D[SI('k')], kt, env, MK.k); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(g, 0, 0, W, H);
+    const v = ctx.createRadialGradient(540, 960, 420, 540, 960, 1150); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.55)'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+    const s0 = pop(t - t0 - 0.4, 0.3); if (s0 > 0) { ctx.save(); ctx.translate(540, 110); ctx.scale(s0, s0); ctx.fillStyle = 'rgba(10,10,16,0.82)'; ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 6; ctx.beginPath(); ctx.roundRect(-380, -46, 760, 92, 46); ctx.fill(); ctx.stroke(); txt(ctx, 'CENTRO DA ANBU • SUBSOLO', 0, 4, 46, '#fff'); ctx.restore(); }
+    if (kt > 0.2) { const s = pop(kt - 0.2, 0.3); ctx.save(); ctx.translate(300, 1450); ctx.scale(s, s); ctx.fillStyle = '#c0392b'; ctx.strokeStyle = '#111'; ctx.lineWidth = 6; ctx.beginPath(); ctx.roundRect(-230, -38, 460, 76, 20); ctx.fill(); ctx.stroke(); txt(ctx, 'KAZER • LÍDER DA ANBU', 0, 4, 34, '#fff'); ctx.restore(); }
+    if (kt > MK.k.al) { const a = 0.18 + 0.12 * Math.sin(t * 9); ctx.fillStyle = `rgba(255,0,20,${a})`; ctx.fillRect(0, 0, W, H); const s = pop(kt - MK.k.al, 0.3); ctx.save(); ctx.translate(540, 300); ctx.scale(s, s); txt(ctx, '⚠ ALERTA ⚠'.replace(/⚠/g, '!'), 0, 0, 110, '#ff2a3c'); ctx.restore(); }
+    const pg0 = PAGES[si].filter(p => lt >= p[0]).pop(); if (pg0) caption(ctx, pg0[1], lt - pg0[0]);
+    if (lt < 0.15) { ctx.fillStyle = `rgba(0,0,0,${1 - lt / 0.15})`; ctx.fillRect(0, 0, W, H); }
+    if (key === 'k' && lt > D[si] - 0.3) { ctx.fillStyle = `rgba(0,0,0,${prog(lt, D[si] - 0.3, D[si])})`; ctx.fillRect(0, 0, W, H); }
     return;
   }
   // mundo

@@ -5,14 +5,16 @@ D = os.path.dirname(os.path.abspath(__file__)); A = os.path.join(D, 'audio')
 L = json.load(open(os.path.join(D, 'lines.json')))
 MK = json.load(open(os.path.join(D, 'marks.json')))
 RK = ['r20', 'r21', 'r22', 'r23', 'r24']
-PLAN = [('l00', 1.4), ('l01', 2.8), ('l02', 1.0), ('l03', 0.5), ('r20', 0.4), ('r21', 0.4), ('r22', 0.4), ('r23', 0.4), ('r24', 0.5), ('l04', 1.0), ('l05', 1.6), ('l06', 1.8), ('l07', 2.6)]
+PLAN = [('l00', 1.4), ('l01', 2.8), ('l02', 0.6), ('ua', 0.4), ('k', 1.3), ('l03', 0.5), ('r20', 0.4), ('r21', 0.4), ('r22', 0.4), ('r23', 0.4), ('r24', 0.5), ('l04', 1.0), ('l05', 1.6), ('l06', 1.8), ('l07', 2.6)]
 LEAD = 0.32
 durs, narr, leads, t = [], [], [], 0.0
 for i, (key, gap) in enumerate(PLAN):
     lead = 1.2 if i == 0 else LEAD
     d = lead + L[key] + gap; narr.append([round(t + lead, 3), key]); durs.append(round(d, 3)); leads.append(lead); t += d
 TOTAL = round(t, 3)
-open(os.path.join(D, 'timing.js'), 'w').write('window.TIMING = ' + json.dumps({'durs': durs, 'total': TOTAL, 'narr': narr, 'lines': L, 'lead': leads, 'marks': MK}) + ';\n')
+ka, ksr = sf.read(os.path.join(A, 'lines', 'k.wav')); hop = ksr // 30
+envk = [float(np.sqrt(np.mean(ka[i:i + hop] ** 2))) for i in range(0, len(ka), hop)]; mx = max(envk) or 1; envk = [round(min(1, v / mx * 1.7), 3) for v in envk]
+open(os.path.join(D, 'timing.js'), 'w').write('window.TIMING = ' + json.dumps({'durs': durs, 'total': TOTAL, 'narr': narr, 'lines': L, 'lead': leads, 'marks': MK, 'envk': envk}) + ';\n')
 C = [sum(durs[:i]) for i in range(len(durs))]
 S = {k: i for i, (k, _) in enumerate(PLAN)}
 AT = lambda key, m: C[S[key]] + LEAD + MK[key][m]
@@ -60,7 +62,7 @@ EVS = [('whoosh.mp3', 0.6, 0.3)] + [('whoosh.mp3', c, 0.13) for c in C[1:]] + \
        ('whoosh.mp3', AT('l04', 'no') - 0.05, 0.35)] + [('pop.mp3', AT('l04', 'no') + 0.1 + k * 0.25, 0.3) for k in range(4)] + \
       [('ding.mp3', AT('l05', 'jc'), 0.4)] + [('pop.mp3', AT('l05', 'bs') + k * 0.22, 0.22) for k in range(8)] + \
       [('pop.mp3', AT('l06', 'm'), 0.35), ('pop.mp3', AT('l06', 'h'), 0.35), ('ding.mp3', C[S['l06']] + 0.3, 0.25)] + \
-      [('pop.mp3', C[S['l01']] + 0.5 + k * 0.12, 0.12) for k in range(8)]
+      [('whoosh.mp3', C[S['ua']] + 0.1, 0.4), ('ding.mp3', AT('k', 'al'), 0.35), ('whoosh.mp3', AT('k', 'al') + 0.1, 0.3)] + [('pop.mp3', C[S['l01']] + 0.5 + k * 0.12, 0.12) for k in range(8)]
 inputs = ['-i', os.path.join(A, 'narr.wav'), '-i', os.path.join(A, 'music.wav'), '-i', os.path.join(A, 'narr.wav')]
 fil = ['[0:a]volume=1.6,asplit=2[n][sc0]', '[sc0]aformat=channel_layouts=mono[sc]', '[1:a]volume=0.55[m0]', '[m0][sc]sidechaincompress=threshold=0.03:ratio=3:attack=20:release=300[m]']
 labels = ['[n]', '[m]']

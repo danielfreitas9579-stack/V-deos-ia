@@ -119,4 +119,81 @@ window.render3D = function (phase, lt, dur, t) {
   }
   renderer.render(scene, cam); return gl;
 };
+
+// ================= CENTRO DA ANBU (subsolo) =================
+const U = new THREE.Scene(); U.background = new THREE.Color('#05060a'); U.fog = new THREE.Fog('#05060a', 18, 46);
+U.add(new THREE.AmbientLight('#8090b0', 0.35));
+const cam2 = new THREE.PerspectiveCamera(55, RW / RH, 0.1, 200);
+const pxTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace; return t; };
+const stoneTex = (a, b) => { const t = pxTex(16, 16, x => { for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) { x.fillStyle = ((i >> 2) + (j >> 2)) % 2 ? a : b; x.fillRect(i, j, 1, 1); } x.fillStyle = 'rgba(0,0,0,0.35)'; for (let k = 0; k < 16; k += 4) { x.fillRect(0, k, 16, 1); x.fillRect(k, 0, 1, 16); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
+const floorT = stoneTex('#3a3d45', '#33363d'); floorT.repeat.set(10, 10);
+const wallT = stoneTex('#4a4d55', '#42454d'); wallT.repeat.set(10, 2);
+const fl = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshLambertMaterial({ map: floorT })); fl.rotation.x = -Math.PI / 2; U.add(fl);
+const ce = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), mat('#1a1c22')); ce.rotation.x = Math.PI / 2; ce.position.y = 9; U.add(ce);
+const wm = new THREE.MeshLambertMaterial({ map: wallT });
+[[0, -14, 0], [-14, 0, Math.PI / 2], [14, 0, -Math.PI / 2]].forEach(([x, z, r]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(40, 9), wm); m.position.set(x, 4.5, z); m.rotation.y = r; U.add(m); });
+[[-10, -10], [10, -10], [-10, 8], [10, 8]].forEach(([x, z]) => { const p = new THREE.Mesh(new THREE.BoxGeometry(1.4, 9, 1.4), mat('#2c2f36')); p.position.set(x, 4.5, z); U.add(p); });
+// escada de entrada (atrás da câmera) com luz vindo de cima
+for (let k = 0; k < 10; k++) { const st = new THREE.Mesh(new THREE.BoxGeometry(5, 0.9, 1.4), mat('#2c2f36')); st.position.set(0, k * 0.9 + 0.45, 12 + k * 1.4); U.add(st); }
+const shaft = new THREE.PointLight('#cfe6ff', 30, 30, 1.6); shaft.position.set(0, 10, 22); U.add(shaft);
+// mesa com o mapa da ilha
+const table = new THREE.Mesh(new THREE.BoxGeometry(9, 1.2, 6), mat('#4a2e1a')); table.position.set(0, 1.4, 0); U.add(table);
+[[-4, -2.6], [4, -2.6], [-4, 2.6], [4, 2.6]].forEach(([x, z]) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.4, 0.5), mat('#3a2414')); l.position.set(x, 0.4, z); U.add(l); });
+const mapT = pxTex(WW, WH, x => { x.putImageData(PIX.terrain(0), 0, 0); x.fillStyle = '#ffd400'; LOTS.slice(0, 25).forEach(([a, b]) => x.fillRect(a - 3, b - 3, 6, 6)); x.fillStyle = '#e01a2e'; x.fillRect(window.ANB[0] - 5, window.ANB[1] - 5, 10, 10); });
+const map = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 8.2), new THREE.MeshBasicMaterial({ map: mapT })); map.rotation.x = -Math.PI / 2; map.rotation.z = Math.PI / 2; map.position.set(0, 2.02, 0); U.add(map);
+const marks = []; [[-1.6, -1.2], [1.8, 1.4], [2.6, -1.6]].forEach(([x, z]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.5, 0.35), new THREE.MeshBasicMaterial({ color: '#ff2030' })); m.position.set(x, 2.3, z); U.add(m); marks.push(m); });
+const lamp = new THREE.PointLight('#ffcf8a', 26, 18, 1.4); lamp.position.set(0, 6.5, 0.5); U.add(lamp);
+const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.4, 0.6), new THREE.MeshBasicMaterial({ color: '#ffe7b0' })); bulb.position.set(0, 8.6, 0.5); U.add(bulb);
+// telão com a nuvem vermelha
+const scrT = pxTex(64, 40, x => { x.fillStyle = '#1a0306'; x.fillRect(0, 0, 64, 40); const A = ['....rrrr.rrr....', '..rrwwwwrwwwrr..', '.rwwrrrrwrrrwwr.', 'rwrrrrrrrrrrrrwr', 'rwrrrrrrrrrrrrwr', '.rwwrrrrrrrrwwr.', '..rrwwwwwwwwrr..', '....rrrrrrrr....'];
+  A.forEach((r, j) => [...r].forEach((k, i) => { if (k === '.') return; x.fillStyle = k === 'r' ? '#d01020' : '#ffffff'; x.fillRect(16 + i * 2, 8 + j * 2.5, 2, 3); })); x.fillStyle = '#ff3040'; x.font = 'bold 7px monospace'; x.fillText('ALERTA', 20, 36); });
+const scrM = new THREE.MeshBasicMaterial({ map: scrT }); const scr = new THREE.Mesh(new THREE.PlaneGeometry(10, 6.25), scrM); scr.position.set(0, 5.2, -13.9); U.add(scr);
+const frame = new THREE.Mesh(new THREE.BoxGeometry(10.8, 7, 0.3), mat('#15161a')); frame.position.set(0, 5.2, -14.1); U.add(frame);
+const scrL = new THREE.PointLight('#ff2030', 10, 16, 1.6); scrL.position.set(0, 5, -11); U.add(scrL);
+const alarm = new THREE.PointLight('#ff0010', 0, 40, 1.2); alarm.position.set(0, 8, 2); U.add(alarm);
+const torches = [[-13, 3.5, -6], [13, 3.5, -6], [-13, 3.5, 6], [13, 3.5, 6]].map(([x, y, z]) => { const L2 = new THREE.PointLight('#ff9a40', 7, 12, 1.6); L2.position.set(x * 0.95, y, z); U.add(L2); const f = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.6, 0.4), new THREE.MeshBasicMaterial({ color: '#ffb050' })); f.position.set(x * 0.97, y, z); U.add(f); return L2; });
+// ninjas da ANBU (blocos), máscara em textura
+const maskT = (red) => pxTex(16, 16, x => { x.fillStyle = '#000'; x.fillRect(0, 0, 16, 16); x.fillStyle = '#efece4'; x.fillRect(2, 1, 12, 14); x.fillRect(1, 3, 14, 10); x.fillStyle = '#111'; x.fillRect(4, 6, 3, 2); x.fillRect(9, 6, 3, 2); x.fillStyle = red; x.fillRect(7, 1, 2, 4); x.fillRect(3, 10, 3, 1); x.fillRect(10, 10, 3, 1); x.fillRect(5, 12, 6, 1); });
+function anbuNinja(leader) {
+  const g = new THREE.Group(), body = mat(leader ? '#1c1d24' : '#2a2c33'), vest = mat(leader ? '#8a8f99' : '#6d717a'), skin = mat('#e8b88a');
+  [-0.32, 0.32].forEach(dx => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.5, 0.5), body); l.position.set(dx, 0.75, 0); g.add(l); });
+  const t = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.5, 0.75), body); t.position.y = 2.25; g.add(t);
+  const v = new THREE.Mesh(new THREE.BoxGeometry(1.36, 1.0, 0.8), vest); v.position.y = 2.45; g.add(v);
+  const head = new THREE.Group(); head.position.y = 3.45; g.add(head);
+  const hd = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.95, 0.95), skin); head.add(hd);
+  const mk = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.92), new THREE.MeshLambertMaterial({ map: maskT(leader ? '#d01020' : '#7a2a8a'), transparent: true })); mk.position.z = 0.49; head.add(mk);
+  const hair = mat(leader ? '#0d0d12' : '#3a2a20'); [[0, 0.55, -0.05, 1.05, 0.3, 1.05], [-0.3, 0.75, -0.1, 0.3, 0.35, 0.5], [0.3, 0.75, -0.1, 0.3, 0.35, 0.5], [0, 0.8, -0.2, 0.35, 0.4, 0.5], [0, 0.1, -0.5, 1.0, 0.9, 0.2]].forEach(([x, y, z, a, b, c]) => { const h = new THREE.Mesh(new THREE.BoxGeometry(a, b, c), hair); h.position.set(x, y, z); head.add(h); });
+  const arms = [-1, 1].map(d => { const p = new THREE.Group(); p.position.set(d * 0.85, 2.9, 0); const a = new THREE.Mesh(new THREE.BoxGeometry(0.38, 1.45, 0.38), body); a.position.y = -0.65; p.add(a); const hnd = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.3, 0.36), skin); hnd.position.y = -1.45; p.add(hnd); g.add(p); return p; });
+  if (leader) { const cape = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.4, 0.15), mat('#5a0c14')); cape.position.set(0, 1.9, -0.45); g.add(cape);
+    const sw = new THREE.Mesh(new THREE.BoxGeometry(0.15, 1.8, 0.15), mat('#9aa0aa')); sw.position.set(0.35, 2.6, -0.5); sw.rotation.z = 0.6; g.add(sw); }
+  return { g, head, arms };
+}
+const KZ = anbuNinja(true); KZ.g.position.set(0, 0, -4.3); U.add(KZ.g);
+const AG = [[-6.5, -2.5, 0.9], [6.5, -2.5, -0.9], [-8, 4, 1.9], [8, 4, -1.9]].map(([x, z, r]) => { const n = anbuNinja(false); n.g.position.set(x, 0, z); n.g.rotation.y = r; U.add(n.g); return n; });
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+window.renderBunker = function (lt, T, kt, env, mk) { // lt = tempo desde a entrada; kt = tempo da fala do Kazer (ou <0)
+  const ease2 = p => p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2, seg = (a, b) => ease2(cl((kt - a) / (b - a), 0, 1));
+  // câmera: desce a escada, chega na mesa, aproxima do líder; no alarme vai pro rosto
+  let pos = V3(0, 11, 23), tg = V3(0, 3, 0);
+  const d1 = ease2(cl(lt / 3.6, 0, 1)); pos.lerp(V3(0, 5.2, 10.5), d1);
+  if (kt > 0) { pos.lerp(V3(2.4, 4.2, 6.2), seg(0, 3)); tg.lerp(V3(0, 3.2, -4.3), seg(0, 3)); }
+  if (kt > mk.inf - 0.2) { const k = seg(mk.inf - 0.2, mk.inf + 1.2) * (1 - seg(mk.vg - 0.3, mk.vg + 0.8)); pos.lerp(V3(-3.5, 4.6, 5), k); tg.lerp(V3(-6, 3, -1), k); }
+  if (kt > mk.ak - 0.3) { const k = seg(mk.ak - 0.3, mk.ak + 0.9) * (1 - seg(mk.inf - 0.4, mk.inf + 0.4)); pos.lerp(V3(1.2, 6.5, 3.8), k); tg.lerp(V3(0, 2, 0), k); }
+  if (kt > mk.al - 0.4) { const k = seg(mk.al - 0.4, mk.al + 1.0); pos.lerp(V3(0.8, 3.6, 1.6), k); tg.lerp(V3(0, 3.0, -4.3), k); }
+  pos.x += Math.sin(lt * 0.7) * 0.08; pos.y += Math.sin(lt * 0.9) * 0.05;
+  cam2.position.copy(pos); cam2.lookAt(tg);
+  // Kazer fala: cabeça mexe com a voz, braço aponta pro mapa, punho no final
+  const e = env || 0; KZ.head.rotation.x = -0.05 + e * 0.12; KZ.head.rotation.y = Math.sin(lt * 1.3) * 0.12; KZ.head.position.y = 3.45 + e * 0.04;
+  const point = kt > mk.ak - 0.5 && kt < mk.inf ? 1 : 0, fist = kt > mk.pr ? cl((kt - mk.pr) * 3, 0, 1) : 0;
+  KZ.arms[1].rotation.x = -1.2 * point - 2.6 * fist + Math.sin(lt * 2) * 0.03; KZ.arms[1].rotation.z = 0.2 * point;
+  KZ.arms[0].rotation.x = Math.sin(lt * 1.7) * 0.05 - e * 0.25 * (1 - point);
+  AG.forEach((n, i) => { n.head.rotation.y = Math.sin(lt * 0.8 + i) * 0.15; n.g.position.y = Math.abs(Math.sin(lt * 1.1 + i)) * 0.02; });
+  // luzes: tochas tremendo, telão pulsando, alarme vermelho
+  torches.forEach((L2, i) => L2.intensity = 6 + Math.sin(lt * 13 + i * 2) * 1.2 + Math.sin(lt * 7.3 + i) * 0.8);
+  const al = kt > mk.al ? cl((kt - mk.al) * 2, 0, 1) : 0, pulse = 0.5 + 0.5 * Math.sin(lt * 9);
+  alarm.intensity = al * (8 + 14 * pulse); lamp.intensity = 26 * (1 - 0.6 * al);
+  scrL.intensity = 8 + 6 * Math.sin(lt * 3) + al * 10; scrM.color.setScalar(0.75 + 0.25 * Math.sin(lt * 3));
+  marks.forEach((m, i) => { m.position.y = 2.3 + Math.abs(Math.sin(lt * 3 + i)) * 0.25; });
+  renderer.render(U, cam2); return gl;
+};
 window.READY3D = true;
