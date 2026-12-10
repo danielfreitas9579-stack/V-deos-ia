@@ -25,4 +25,5 @@ window.MORADORES = [
   { n: 'Leopard', p: 'Renegado?', c: '' },
   { n: 'Breno', p: 'Ninja', c: '' },
   { n: 'Gabriel T.', p: 'Caçador guerreiro', c: 'SENJU' },
+  { n: 'Andriel', p: 'Ninja', c: 'UCHIHA' },
 ];

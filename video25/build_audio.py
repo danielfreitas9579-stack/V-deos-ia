@@ -4,8 +4,8 @@ import numpy as np, soundfile as sf
 D = os.path.dirname(os.path.abspath(__file__)); A = os.path.join(D, 'audio')
 L = json.load(open(os.path.join(D, 'lines.json')))
 MK = json.load(open(os.path.join(D, 'marks.json')))
-RK = ['r20', 'r21', 'r22', 'r23', 'r24']
-PLAN = [('l00', 1.4), ('l01', 2.8), ('l02', 0.6), ('ua', 0.4), ('k', 1.3), ('l03', 0.5), ('r20', 0.4), ('r21', 0.4), ('r22', 0.4), ('r23', 0.4), ('r24', 0.5), ('l04', 1.0), ('l05', 1.6), ('l06', 1.8), ('l07', 2.6)]
+RK = ['r20', 'r21', 'r22', 'r23', 'r24', 'r25']
+PLAN = [('l00', 1.4), ('l01', 2.8), ('l02', 0.6), ('ua', 0.4), ('k', 1.3), ('l03', 0.5), ('r20', 0.4), ('r21', 0.4), ('r22', 0.4), ('r23', 0.4), ('r24', 0.4), ('r25', 0.5), ('l04', 1.0), ('l05', 1.6), ('l06', 1.8), ('l07', 2.6)]
 LEAD = 0.32
 durs, narr, leads, t = [], [], [], 0.0
 for i, (key, gap) in enumerate(PLAN):
