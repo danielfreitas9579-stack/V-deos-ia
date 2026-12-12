@@ -1,0 +1,102 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Lucky; src: url(fonts/luckiest.woff2); }
+@font-face { font-family: Inter; src: url(fonts/Inter-Bold.otf); }
+html,body{margin:0;background:#000} canvas{display:block}
+</style></head>
+<body>
+<canvas id="cv" width="1080" height="1920"></canvas>
+<script src="timing.js"></script>
+<script>
+(async () => {
+await Promise.all([document.fonts.load('100px Lucky'), document.fonts.load('40px Inter')]);
+const W = 1080, H = 1920, TM = window.TIMING, AT = TM.at, L = TM.lines, NM = TM.names, NS = TM.ns, STEP = TM.step, NE = TM.ne, TOTAL = TM.total;
+const cv = document.getElementById('cv'), c = cv.getContext('2d');
+const cl = (x, a, b) => Math.max(a, Math.min(b, x)), sm = x => { x = cl(x, 0, 1); return x * x * (3 - 2 * x); }, prog = (t, a, b) => sm((t - a) / (b - a));
+const eio = x => { x = cl(x, 0, 1); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const pop = (t, d = 0.35) => { if (t <= 0) return 0; if (t >= d) return 1; const x = t / d; return 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2); };
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const COLS = [['#ff9a9e', '#fad0c4'], ['#a18cd1', '#fbc2eb'], ['#84fab0', '#8fd3f4'], ['#fccb90', '#d57eeb'], ['#e0c3fc', '#8ec5fc'], ['#f6d365', '#fda085'], ['#a1c4fd', '#c2e9fb'], ['#d4fc79', '#96e6a1'], ['#ffecd2', '#fcb69f'], ['#89f7fe', '#66a6ff']];
+const SKIN = ['#f2c194', '#e0a878', '#c98a5a', '#a86b42', '#f5d0b0', '#8a5a36'];
+const HAIR = ['#2a1a10', '#4a2a18', '#1a1410', '#7a4a20', '#3a2414', '#c08040'];
+
+function txt(s, x, y, size, fill, stroke = '#3a1840', depth = 6, font = 'Lucky') { c.font = `${size}px ${font}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+  for (let d = depth; d > 0; d--) { c.fillStyle = stroke; c.fillText(s, x + d * 0.4, y + d); } c.lineWidth = size * 0.16; c.strokeStyle = stroke; c.strokeText(s, x, y); c.fillStyle = fill; c.fillText(s, x, y); }
+function rich(s, x, y, size) { c.font = `${size}px Lucky`; const parts = s.split('*'), wd = parts.map(p => c.measureText(p).width); let cx = x - wd.reduce((a, b) => a + b, 0) / 2;
+  parts.forEach((p, i) => { if (p) { c.textAlign = 'left'; c.textBaseline = 'middle'; c.lineJoin = 'round'; for (let d = 6; d > 0; d--) { c.fillStyle = '#3a1840'; c.fillText(p, cx + d * 0.4, y + d); } c.lineWidth = size * 0.17; c.strokeStyle = '#3a1840'; c.strokeText(p, cx, y); c.fillStyle = i % 2 ? '#ffd6e8' : '#fff'; c.fillText(p, cx, y); } cx += wd[i]; }); }
+function heart(x, y, s, col) { c.save(); c.translate(x, y); c.scale(s / 100, s / 100); c.beginPath(); c.moveTo(0, 30); c.bezierCurveTo(-60, -10, -50, -70, 0, -40); c.bezierCurveTo(50, -70, 60, -10, 0, 30); c.closePath(); c.fillStyle = col; c.fill(); c.restore(); }
+
+// polaroid de cada amigo
+function polaroid(i, name, x, y, sc, rot, me = false) {
+  if (sc <= 0) return; c.save(); c.translate(x, y); c.rotate(rot); c.scale(sc, sc);
+  c.fillStyle = 'rgba(0,0,0,0.28)'; c.fillRect(-206, -236, 420, 500);
+  c.fillStyle = '#fffdf7'; c.fillRect(-210, -250, 420, 500);
+  const [a, b] = me ? ['#ffd86b', '#ff8fb1'] : COLS[i % COLS.length]; const g = c.createLinearGradient(0, -220, 0, 140); g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(-180, -220, 360, 360);
+  c.save(); c.beginPath(); c.rect(-180, -220, 360, 360); c.clip();
+  const sk = SKIN[(i * 7 + 3) % SKIN.length], hr = HAIR[(i * 5 + 1) % HAIR.length];
+  c.fillStyle = 'rgba(255,255,255,0.35)'; c.beginPath(); c.arc(0, 160, 150, Math.PI, 0); c.fill();
+  c.fillStyle = sk; c.beginPath(); c.arc(0, -40, 82, 0, 7); c.fill();
+  c.fillStyle = hr; c.beginPath(); c.arc(0, -62, 86, Math.PI * 1.03, Math.PI * 1.97); c.fill();
+  c.fillStyle = '#3a1840'; c.beginPath(); c.arc(-28, -36, 8, 0, 7); c.arc(28, -36, 8, 0, 7); c.fill();
+  c.strokeStyle = '#3a1840'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.arc(0, -16, 26, 0.2 * Math.PI, 0.8 * Math.PI); c.stroke();
+  c.fillStyle = 'rgba(255,120,140,0.45)'; c.beginPath(); c.arc(-50, -14, 13, 0, 7); c.arc(50, -14, 13, 0, 7); c.fill();
+  c.restore();
+  c.font = `${name.length > 11 ? 50 : 62}px Lucky`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#3a1840'; c.fillText(name.toUpperCase(), 0, 196);
+  if (me) { heart(150, -200, 70, '#ff3d6e'); c.font = '34px Lucky'; c.fillStyle = '#ff3d6e'; c.fillText('(EU)', 0, 236); }
+  c.fillStyle = ['#ff5d73', '#ffd23f', '#3d8bfd', '#2ec27e'][i % 4]; c.beginPath(); c.arc(0, -236, 16, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,0.6)'; c.beginPath(); c.arc(-5, -241, 5, 0, 7); c.fill();
+  c.restore();
+}
+const N = NM.length, SLOTS = []; for (let k = 0; k < 20; k++) SLOTS.push([165 + (k % 4) * 250, 470 + Math.floor(k / 4) * 238]);
+const ROT = NM.map((_, k) => (rng(k + 9)() - 0.5) * 0.16);
+const ME = 19;
+
+function caption(t) {
+  const caps = [['i0', ['PRA MINHA *TURMA*...']], ['i1', ['ESSE ANO PASSOU', 'RÁPIDO DEMAIS.', 'E EU NÃO PODIA IR EMBORA...', 'SEM ME *DESPEDIR*', 'DE CADA UM DE VOCÊS.']],
+    ['o1', ['OBRIGADO POR CADA *RISADA*...', 'CADA *TRABALHO EM GRUPO*...', 'CADA *RECREIO*.']], ['o2', ['ONDE VOCÊS ESTIVEREM...', 'EU VOU *LEMBRAR DE TODOS*.']], ['o3', ['VALEU, *TURMA*.', 'COM CARINHO... *DANIEL*.']]];
+  for (const [k, pages] of caps) { const t0 = AT[k], d = L[k]; if (t < t0 - 0.1 || t > t0 + d + 0.9) continue; const tot = pages.reduce((a, s) => a + s.length + 6, 0); let acc = 0, cur = null, st = 0;
+    for (const s of pages) { const s0 = t0 + acc / tot * d - 0.05; if (t >= s0) { cur = s; st = s0; } acc += s.length + 6; }
+    if (!cur) continue; const a = pop(t - st, 0.25), fo = 1 - prog(t, t0 + d + 0.5, t0 + d + 0.9); c.save(); c.globalAlpha = fo; c.translate(540, 1730); c.scale(a, a); rich(cur, 0, 0, 70); c.restore(); }
+}
+
+function frame(t) {
+  t = cl(t, 0, TOTAL - 1e-4);
+  // fundo: pôr do sol
+  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2b1055'); g.addColorStop(0.45, '#7b3a8f'); g.addColorStop(0.75, '#e86a7a'); g.addColorStop(1, '#ffb88c'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  const r = rng(4); for (let k = 0; k < 34; k++) { const x = r() * W, sp = 12 + r() * 30, y = ((r() * H - t * sp) % H + H) % H, s = 10 + r() * 50; c.fillStyle = `rgba(255,${200 + r() * 55 | 0},${180 + r() * 60 | 0},${0.06 + 0.12 * r() * (0.6 + 0.4 * Math.sin(t * 2 + k))})`; c.beginPath(); c.arc(x + Math.sin(t * 0.5 + k) * 20, y, s, 0, 7); c.fill(); }
+  // zoom suave de câmera no final
+  const zf = 1 + 0.04 * prog(t, NE, TOTAL), bIn = eio((t - 5.6) / 1.4);
+  c.save(); c.translate(540, 960); c.scale(zf, zf); c.translate(-540, -960);
+  // mural de cortiça
+  if (bIn > 0) { c.save(); c.translate(0, (1 - bIn) * 1400);
+    c.fillStyle = 'rgba(0,0,0,0.3)'; c.beginPath(); c.roundRect(32, 268, 1028, 1250, 30); c.fill();
+    c.fillStyle = '#7a4a28'; c.beginPath(); c.roundRect(20, 250, 1040, 1250, 30); c.fill();
+    const cg = c.createLinearGradient(0, 280, 0, 1470); cg.addColorStop(0, '#d9a066'); cg.addColorStop(1, '#c48a52'); c.fillStyle = cg; c.beginPath(); c.roundRect(44, 274, 992, 1202, 18); c.fill();
+    const rr = rng(12); for (let k = 0; k < 900; k++) { c.fillStyle = `rgba(${rr() > 0.5 ? '90,50,20' : '240,200,150'},${rr() * 0.25})`; c.fillRect(44 + rr() * 988, 274 + rr() * 1198, 3, 3); }
+    c.restore(); }
+  // polaroids já pregadas
+  for (let k = 0; k < N; k++) { const t0 = NS + k * STEP; if (t < t0) break; const lt = t - t0, fly = eio((lt - 0.85) / 0.5);
+    if (fly <= 0) continue; const [sx, sy] = SLOTS[k], x = 540 + (sx - 540) * fly, y = 900 + (sy - 900) * fly, sc = 1.45 + (0.42 - 1.45) * fly; polaroid(k, NM[k], x, y + (1 - bIn) * 1400, sc, ROT[k] * fly + (1 - fly) * 0.03, false); }
+  // a do próprio Daniel
+  const meT = AT.o3 + 1.5; if (t > meT) { const lt = t - meT, fly = eio((lt - 0.9) / 0.6), [sx, sy] = SLOTS[ME]; polaroid(ME, 'Daniel', 540 + (sx - 540) * fly, 900 + (sy - 900) * fly, pop(lt, 0.35) * (1.45 + (0.42 - 1.45) * fly), 0.05 * fly, true); }
+  // polaroid atual em destaque
+  for (let k = 0; k < N; k++) { const t0 = NS + k * STEP, lt = t - t0; if (lt < 0 || lt > 0.86) continue; const e = pop(lt, 0.35); polaroid(k, NM[k], 540, 900 + (1 - e) * 500, 1.45 * (0.7 + 0.3 * e), 0.03 - (1 - e) * 0.2, false);
+    for (let q = 0; q < 6; q++) { const a = (lt * 1.2 + q / 6) % 1; heart(540 + Math.cos(q * 1.05) * (330 + a * 60), 900 + Math.sin(q * 1.05) * 380 - a * 120, 36 * (1 - a), `rgba(255,140,170,${0.8 * (1 - a)})`); } }
+  c.restore();
+
+  // títulos
+  if (t < 6.4) { const a = pop(t - 0.8, 0.5), fo = 1 - prog(t, 5.6, 6.4); c.save(); c.globalAlpha = fo; c.translate(540, 820); c.scale(a, a); txt('PRA MINHA', 0, -90, 120, '#ffffff'); txt('TURMA', 0, 60, 190, '#ffd6e8', '#5a1040', 10); heart(0, 230, 110 * (1 + 0.06 * Math.sin(t * 5)), '#ff3d6e'); c.restore(); }
+  if (t > 6.0 && t < NE + 0.6) { const a = pop(t - 6.2, 0.4); c.save(); c.translate(540, 150); c.scale(a, a); txt('MINHA TURMA', 0, 0, 104, '#ffffff', '#5a1040', 8); c.restore(); }
+  if (t > NS && t < NE + 0.6) { const k = Math.min(N - 1, Math.floor((t - NS) / STEP)); c.font = '44px Lucky'; c.textAlign = 'center'; c.fillStyle = 'rgba(255,255,255,0.85)'; c.fillText(`${k + 1} / ${N}`, 540, 228); }
+  if (t > NE + 0.8) { const a = pop(t - NE - 0.9, 0.4); c.save(); c.translate(540, 150); c.scale(a, a); txt('OBRIGADO, TURMA!', 0, 0, 96, '#ffd6e8', '#5a1040', 8); c.restore();
+    for (let k = 0; k < 14; k++) { const r2 = rng(k + 40), x = r2() * W, sp = 60 + r2() * 90, y = H + 80 - ((t - NE - 0.8) * sp + r2() * 400) % (H + 300); heart(x + Math.sin(t * 2 + k) * 30, y, 40 + r2() * 50, `rgba(255,${80 + r2() * 90 | 0},${120 + r2() * 60 | 0},0.75)`); } }
+  caption(t);
+  if (t < 0.6) { c.fillStyle = `rgba(0,0,0,${1 - t / 0.6})`; c.fillRect(0, 0, W, H); }
+  if (t > TOTAL - 1.6) { c.fillStyle = `rgba(0,0,0,${(t - TOTAL + 1.6) / 1.6})`; c.fillRect(0, 0, W, H); }
+}
+window.renderFrame = frame;
+window.getInfo = () => ({ total: TOTAL, scenes: [[0.5, 3], [5, 3], [NS, 2], [NS + 8 * STEP, 2], [NE - 1, 2], [NE + 1, 3], [AT.o2, 3], [AT.o3 + 2, 3]] });
+window.READY = true;
+})();
+</script>
+</body></html>
