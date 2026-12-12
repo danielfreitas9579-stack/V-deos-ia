@@ -4,7 +4,7 @@ import numpy as np, soundfile as sf
 from kokoro_onnx import Kokoro
 D = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(D, 'audio', 'lines'); os.makedirs(OUT, exist_ok=True)
 NAMES = [('Alairis', 'Alaíris'), ('Adelan', 'Adelan'), ('Ayanna', 'Aiána'), ('Bernardo', 'Bernardo'), ('Clarisse', 'Clarisse'), ('Gabriel', 'Gabriel'),
-         ('Greycikeli', 'Greicikéli'), ('Lívia', 'Lívia'), ('Lourenzo', 'Lourenzo'), ('Luana', 'Luana'), ('Jordana', 'Jordana'), ('Manuela', 'Manuela'), ('Miguel', 'Miguel'),
+         ('Greycikeli', 'Greicikéli'), ('Lívia', 'Lívia'), ('Lourenzo', 'Lourenzo'), ('Luana', 'Luana'), ('Jordana', 'Jordana'), ('Manuella', 'Manuela'), ('Miguel', 'Miguel'),
          ('Ruan', 'Ruan'), ('Keiti', 'Kêiti'), ('Nicoly', 'Nicóli'), ('Luiz Otávio', 'Luiz Otávio'), ('Henrique', 'Henrique'), ('Pedro', 'Pedro'), ('José Henrique', 'José Henrique')]
 LINES = [('i0', 'Pra minha turma...', 0.9), ('i1', 'Esse ano passou rápido demais. E eu não podia ir embora... sem me despedir de cada um de vocês.', 0.95)] + \
         [(f'n{k:02d}', say + '.', 0.92) for k, (_, say) in enumerate(NAMES)] + \
