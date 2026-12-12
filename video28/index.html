@@ -47,9 +47,9 @@ function polaroid(i, name, x, y, sc, rot, me = false) {
   c.fillStyle = ['#ff5d73', '#ffd23f', '#3d8bfd', '#2ec27e'][i % 4]; c.beginPath(); c.arc(0, -236, 16, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,0.6)'; c.beginPath(); c.arc(-5, -241, 5, 0, 7); c.fill();
   c.restore();
 }
-const N = NM.length, SLOTS = []; for (let k = 0; k < 20; k++) SLOTS.push([165 + (k % 4) * 250, 470 + Math.floor(k / 4) * 238]);
+const N = NM.length, SLOTS = []; for (let k = 0; k < 20; k++) SLOTS.push([148 + (k % 5) * 196, 440 + Math.floor(k / 5) * 232]); SLOTS.push([540, 440 + 4 * 232]);
 const ROT = NM.map((_, k) => (rng(k + 9)() - 0.5) * 0.16);
-const ME = 19;
+const ME = 20;
 
 function caption(t) {
   const caps = [['i0', ['PRA MINHA *TURMA*...']], ['i1', ['ESSE ANO PASSOU', 'RÁPIDO DEMAIS.', 'E EU NÃO PODIA IR EMBORA...', 'SEM ME *DESPEDIR*', 'DE CADA UM DE VOCÊS.']],
@@ -76,9 +76,9 @@ function frame(t) {
     c.restore(); }
   // polaroids já pregadas
   for (let k = 0; k < N; k++) { const t0 = NS + k * STEP; if (t < t0) break; const lt = t - t0, fly = eio((lt - 0.85) / 0.5);
-    if (fly <= 0) continue; const [sx, sy] = SLOTS[k], x = 540 + (sx - 540) * fly, y = 900 + (sy - 900) * fly, sc = 1.45 + (0.42 - 1.45) * fly; polaroid(k, NM[k], x, y + (1 - bIn) * 1400, sc, ROT[k] * fly + (1 - fly) * 0.03, false); }
+    if (fly <= 0) continue; const [sx, sy] = SLOTS[k], x = 540 + (sx - 540) * fly, y = 900 + (sy - 900) * fly, sc = 1.45 + (0.4 - 1.45) * fly; polaroid(k, NM[k], x, y + (1 - bIn) * 1400, sc, ROT[k] * fly + (1 - fly) * 0.03, false); }
   // a do próprio Daniel
-  const meT = AT.o3 + 1.5; if (t > meT) { const lt = t - meT, fly = eio((lt - 0.9) / 0.6), [sx, sy] = SLOTS[ME]; polaroid(ME, 'Daniel', 540 + (sx - 540) * fly, 900 + (sy - 900) * fly, pop(lt, 0.35) * (1.45 + (0.42 - 1.45) * fly), 0.05 * fly, true); }
+  const meT = AT.o3 + 1.5; if (t > meT) { const lt = t - meT, fly = eio((lt - 0.9) / 0.6), [sx, sy] = SLOTS[ME]; polaroid(ME, 'Daniel', 540 + (sx - 540) * fly, 900 + (sy - 900) * fly, pop(lt, 0.35) * (1.45 + (0.4 - 1.45) * fly), 0.05 * fly, true); }
   // polaroid atual em destaque
   for (let k = 0; k < N; k++) { const t0 = NS + k * STEP, lt = t - t0; if (lt < 0 || lt > 0.86) continue; const e = pop(lt, 0.35); polaroid(k, NM[k], 540, 900 + (1 - e) * 500, 1.45 * (0.7 + 0.3 * e), 0.03 - (1 - e) * 0.2, false);
     for (let q = 0; q < 6; q++) { const a = (lt * 1.2 + q / 6) % 1; heart(540 + Math.cos(q * 1.05) * (330 + a * 60), 900 + Math.sin(q * 1.05) * 380 - a * 120, 36 * (1 - a), `rgba(255,140,170,${0.8 * (1 - a)})`); } }
