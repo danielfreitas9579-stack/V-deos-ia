@@ -37,31 +37,46 @@ def lp(x, a=0.08):
     y = np.zeros_like(x); acc = 0.0
     for i in range(len(x)): acc += a * (x[i] - acc); y[i] = acc
     return y
-# fases: tenso (até o ataque), batalha (ataque até o choque), calmo/esperança (regras)
+# trilha macabra: drone grave, sino, cordas dissonantes, batida de coração
 T_AT = ST('s06'); T_END = ST('s17'); T_RULE = ST('s19')
-bpm = 132; beat = 60 / bpm
-tm = 0.0; bar = 0
-PROG = [45, 45, 41, 43]  # Am Am F G
+def sine(f, dur, amp, att=0.5, rel=1.0):
+    tt = np.arange(int(SR * dur)) / SR; env = np.minimum(1, tt / att) * np.minimum(1, (dur - tt) / rel); return np.sin(2 * np.pi * f * tt) * env * amp
+def bell(f, amp=0.12, dur=4.0):
+    tt = np.arange(int(SR * dur)) / SR; s = sum(np.sin(2 * np.pi * f * r * tt) * g * np.exp(-tt * d) for r, g, d in ((1, 1, 0.9), (2.76, 0.5, 1.6), (5.4, 0.25, 2.6), (0.5, 0.6, 0.7))); return s * amp
+def pad(f, dur, amp):  # cordas: saw desafinada + filtro
+    tt = np.arange(int(SR * dur)) / SR; w = sum(2 * ((tt * f * d) % 1) - 1 for d in (1, 1.004, 0.996)) / 3
+    env = np.minimum(1, tt / 1.5) * np.minimum(1, (dur - tt) / 1.5); return lp(w, 0.04) * env * amp * (1 + 0.3 * np.sin(tt * 3))
+def heart(at, amp=0.45):
+    put(mus, drum(0.35, 55, amp), at); put(mus, drum(0.35, 50, amp * 0.7), at + 0.22)
+# drone contínuo em D grave com trítono (G#)
+seglen = 8.0; tm = 0.0
 while tm < TOTAL:
-    r = PROG[bar % 4]
-    if tm < T_AT:  # tenso: pad grave + pulso lento
-        put(mus, saw(hz(r - 12), beat * 4, 0.05) + saw(hz(r - 12) * 1.005, beat * 4, 0.05), tm)
-        put(mus, drum(0.6, 70, 0.35), tm); put(mus, drum(0.6, 70, 0.25), tm + beat * 2)
-        for k in range(4): put(mus, sq(hz(r + 24 + (0, 3, 7, 3)[k]), beat * 0.5, 0.018, 0.25), tm + k * beat)
-    elif tm < T_END:  # batalha
-        for k in range(8): put(mus, saw(hz(r - 12), beat / 2 * 0.85, 0.07), tm + k * beat / 2)
-        for k in (0, 1.5, 2, 3, 3.5): put(mus, drum(0.45, 95, 0.55), tm + k * beat)
-        for k in range(16):
-            n = r + 12 + (0, 7, 12, 7, 3, 7, 12, 15)[k % 8]; put(mus, sq(hz(n), beat / 4 * 0.8, 0.025, 0.25), tm + k * beat / 4)
-        MEL = [69, 72, 76, 74, 72, 71, 72, 74] if bar % 2 == 0 else [76, 77, 76, 74, 72, 74, 71, 69]
-        for k in range(8): put(mus, sq(hz(MEL[k] - (69 - r - 24) % 12 * 0), beat / 2 * 0.9, 0.04, 0.5), tm + k * beat / 2)
-    elif tm < T_RULE:  # derrota: pad triste
-        put(mus, saw(hz(r - 12), beat * 4, 0.04), tm); put(mus, sq(hz(r + 12), beat * 3, 0.02), tm)
-    else:  # regras: animado de novo
-        for k in range(8): put(mus, saw(hz(r - 12), beat / 2 * 0.8, 0.05), tm + k * beat / 2)
-        for k in (0, 2): put(mus, drum(0.4, 100, 0.4), tm + k * beat)
-        for k in range(8): put(mus, sq(hz(r + 24 + (0, 4, 7, 12, 7, 4, 7, 12)[k]), beat / 2 * 0.8, 0.03, 0.25), tm + k * beat / 2)
-    tm += beat * 4; bar += 1
+    put(mus, sine(hz(38), seglen + 1, 0.10, 1.5, 1.5) + sine(hz(38) * 1.003, seglen + 1, 0.08, 1.5, 1.5), tm)
+    if tm >= T_AT and tm < T_RULE: put(mus, sine(hz(44), seglen + 1, 0.05, 2, 2), tm)  # trítono durante o ataque
+    tm += seglen
+# cordas dissonantes (Dm - Bb - Gm - A, com notas de passagem cromáticas)
+CH = [[50, 53, 57], [46, 50, 53], [43, 46, 50], [45, 49, 52]]
+tm = 0.0; k = 0
+while tm < TOTAL:
+    for n in CH[k % 4]: put(mus, pad(hz(n), 8.5, 0.035), tm)
+    if tm > T_AT and tm < T_END: put(mus, pad(hz(CH[k % 4][2] + 13), 8.5, 0.018), tm)  # nona menor em cima, bem dissonante
+    tm += 8.0; k += 1
+# sino fúnebre
+tm = 2.0
+while tm < TOTAL - 3:
+    put(mus, bell(hz(62), 0.10 if tm < T_AT else 0.07), tm); tm += 8.0 if tm < T_AT or tm > T_RULE else 4.0
+# coração antes do ataque e na derrota; tambores lentos e pesados na batalha
+tm = 1.0
+while tm < TOTAL:
+    if tm < T_AT or (T_END <= tm < T_RULE): heart(tm, 0.35); tm += 1.1
+    elif tm < T_END:
+        put(mus, drum(0.9, 48, 0.6), tm); put(mus, drum(0.6, 70, 0.3), tm + 0.45); put(mus, drum(0.9, 48, 0.5), tm + 0.9); tm += 1.8
+    else: put(mus, drum(0.7, 52, 0.35), tm); tm += 0.9
+# caixinha de música sombria nas regras/final (melodia menor lenta, desafinada)
+MEL = [74, 77, 76, 73, 74, 70, 69, 73]
+tm = T_RULE; i = 0
+while tm < TOTAL - 1:
+    put(mus, bell(hz(MEL[i % 8] + 12) * 1.004, 0.035, 2.0), tm); tm += 0.6; i += 1
 mus = mus[:int(SR * TOTAL)]; tt = np.arange(len(mus)) / SR
 mus *= np.clip(tt / 1.5, 0, 1) * np.clip((TOTAL - tt) / 2, 0, 1)
 # efeitos sintetizados
@@ -89,14 +104,15 @@ for k in range(4): clink(AT('s12', 'sw') + 0.2 + k * 0.5, 0.5)
 boom(ST('s13') + 2.4, 0.6); boom(ST('s13') + 4.2, 0.6)
 crackle(ST('kc'), (ST('s16') - ST('kc')), 0.4)
 boom(AT('s15', 'cl'), 1.0, 2.5)
-sf.write(os.path.join(A, 'music.wav'), mus * 0.75, SR); sf.write(os.path.join(A, 'fx.wav'), np.clip(fx, -1, 1) * 0.8, SR)
+mus = mus / (np.abs(mus).max() or 1) * 0.3
+sf.write(os.path.join(A, 'music.wav'), mus, SR); sf.write(os.path.join(A, 'fx.wav'), np.clip(fx, -1, 1) * 0.28, SR)
 inputs = []; fil = []; labels = []
 for i, (at, key) in enumerate(narr):
     inputs += ['-i', os.path.join(A, 'lines', key + '.wav')]; ms = int(at * 1000)
     fil.append(f'[{i}:a]adelay={ms}|{ms},aformat=channel_layouts=mono[v{i}]'); labels.append(f'[v{i}]')
 g = ';'.join(fil) + ';' + ''.join(labels) + f'amix=inputs={len(labels)}:normalize=0,apad,atrim=0:{TOTAL:.3f}[o]'
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *inputs, '-filter_complex', g, '-map', '[o]', '-ar', '44100', os.path.join(A, 'narr.wav')], check=True)
-EVS = [('whoosh.mp3', c, 0.12) for c in C[1:]] + [('ding.mp3', AT('s20', m), 0.5) for m in ('seg', 'cur', 'sal', 'com2')] + [('coin.mp3', AT('s20', m) + 0.05, 0.35) for m in ('seg', 'cur', 'sal', 'com2')]
+EVS = [('whoosh.mp3', c, 0.06) for c in C[1:]] + [('ding.mp3', AT('s20', m), 0.25) for m in ('seg', 'cur', 'sal', 'com2')] + [('coin.mp3', AT('s20', m) + 0.05, 0.15) for m in ('seg', 'cur', 'sal', 'com2')]
 inp = ['-i', os.path.join(A, 'narr.wav'), '-i', os.path.join(A, 'music.wav'), '-i', os.path.join(A, 'fx.wav')]; parts = []
 for j, (f, at, v) in enumerate(EVS):
     inp += ['-i', os.path.join(A, f)]; ms = int(at * 1000); parts.append(f'[{j + 3}:a]adelay={ms}|{ms},volume={v}[e{j}]')
