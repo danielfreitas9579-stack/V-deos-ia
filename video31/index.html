@@ -1,0 +1,143 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Luckiest; src: url(fonts/luckiest.woff2); }
+@font-face { font-family: Inter; src: url(fonts/Inter-Bold.otf); }
+html,body{margin:0;background:#fff} canvas{display:block}
+</style></head>
+<body>
+<canvas id="cv" width="1080" height="1920"></canvas>
+<script>
+// Stick: a turma. Fundo de parede branca, nomes apagadinhos.
+const W = 1080, H = 1920, GY = 1330, TOTAL = 37;
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, p) => a + (b - a) * p;
+const ease = p => p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2, easeOut = p => 1 - Math.pow(1 - p, 3);
+const prog = (t, a, b) => clamp((t - a) / (b - a), 0, 1), sg = (t, a, b) => ease(prog(t, a, b));
+function pop(dt, dur = 0.3) { if (dt <= 0) return 0; const p = dt / dur; if (p >= 1) return 1; return p < 0.6 ? lerp(0.4, 1.18, easeOut(p / 0.6)) : lerp(1.18, 1, easeOut((p - 0.6) / 0.4)); }
+const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+// ---------- lugares no mundo ----------
+const QX = 540, CPX = 1320, CLX = 1950, JX0 = 2250, FX = 3050, ISO = 4350, TX = 4640;
+const T_PULL1 = 17, T_FLY1 = 17.7, T_LAND1 = 19.5, T_PULL2 = 23.2, T_FLY2 = 23.9, T_LAND2 = 26.0, T_NAME = 27.6, T_HIT = 28.7, T_SPROUT = 29.2, T_BOY = 31.0;
+// câmera: [tempo, x]
+const KF = [[0, QX], [3.6, QX], [4.6, CPX], [7.6, CPX], [8.6, (CLX + JX0) / 2], [11.6, (CLX + JX0) / 2], [12.8, FX], [T_PULL1 + 0.5, FX]];
+function camX(t) {
+  if (t >= T_FLY1 && t < T_LAND1 + 0.3) return lerp(FX, CLX + 60, sg(t, T_FLY1, T_LAND1));
+  if (t >= T_LAND1 + 0.3 && t < T_PULL2 + 0.5) return CLX + 60 + (t > T_PULL2 ? 0 : 0);
+  if (t >= T_PULL2 + 0.5) return lerp(CLX + 60, ISO + 40, sg(t, T_FLY2, T_LAND2 + 0.3)) + (t > T_NAME - 0.4 ? sg(t, T_NAME - 0.4, T_NAME + 0.4) * 110 : 0);
+  let i = 0; for (let k = 0; k < KF.length; k++) if (KF[k][0] <= t) i = k; const a = KF[i], b = KF[Math.min(KF.length - 1, i + 1)];
+  return b[0] > a[0] ? lerp(a[1], b[1], sg(t, a[0], b[0])) : a[1];
+}
+// ---------- bonequinho palito ----------
+const INK = '#151515';
+function line(x1, y1, x2, y2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+// p: x (pés), y (chão), s escala, la/ra = ângulo dos braços (0 = pra baixo, + = pra fora), ll/rl = pernas, lean, girl, name, face (-1/1), smile
+function fig(p) {
+  const s = p.s || 1, x = p.x, y = p.y - (p.lift || 0); ctx.save(); ctx.translate(x, y); ctx.scale(s * (p.sx || 1), s * (p.sy || 1)); ctx.rotate(p.rot || 0);
+  ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.globalAlpha = p.alpha == null ? 1 : p.alpha;
+  const hip = [0, -150], lean = p.lean || 0, neck = [Math.sin(lean) * 125, -150 - Math.cos(lean) * 125], head = [neck[0] + Math.sin(lean) * 40, neck[1] - 40];
+  // pernas
+  const leg = (a) => line(hip[0], hip[1], hip[0] + Math.sin(a) * 150, hip[1] + Math.cos(a) * 150);
+  leg(-(p.ll == null ? 0.22 : p.ll)); leg(p.rl == null ? 0.22 : p.rl);
+  line(hip[0], hip[1], neck[0], neck[1]);
+  // braços (do ombro, um pouco abaixo do pescoço)
+  const sh = [lerp(hip[0], neck[0], 0.88), lerp(hip[1], neck[1], 0.88)];
+  const arm = (a, d) => line(sh[0], sh[1], sh[0] + Math.sin(a) * 105 * d, sh[1] + Math.cos(a) * 105);
+  arm(p.la == null ? 0.35 : p.la, -1); arm(p.ra == null ? 0.35 : p.ra, 1);
+  // cabeça
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(head[0], head[1], 38, 0, 7); ctx.fill(); ctx.stroke();
+  const f = p.face || 0; ctx.fillStyle = INK;
+  [-1, 1].forEach(d => { ctx.beginPath(); ctx.arc(head[0] + f * 10 + d * 12, head[1] - 6, p.blink ? 1.5 : 4.5, 0, 7); ctx.fill(); });
+  ctx.lineWidth = 4.5; ctx.beginPath(); if (p.mouth === 'o') ctx.arc(head[0] + f * 10, head[1] + 14, 6, 0, 7); else if (p.mouth === 'flat') { ctx.moveTo(head[0] + f * 10 - 9, head[1] + 14); ctx.lineTo(head[0] + f * 10 + 9, head[1] + 14); } else ctx.arc(head[0] + f * 10, head[1] + 6, 12, 0.2, Math.PI - 0.2); ctx.stroke();
+  if (p.girl) { ctx.lineWidth = 8; const hx = head[0] - (f || 1) * 30; ctx.beginPath(); ctx.moveTo(hx, head[1] - 18); ctx.quadraticCurveTo(hx - (f || 1) * 30, head[1] + 10, hx - (f || 1) * 18, head[1] + 44); ctx.stroke(); ctx.beginPath(); ctx.arc(hx - (f || 1) * 6, head[1] - 14, 7, 0, 7); ctx.fill(); }
+  ctx.restore();
+  if (p.name) { ctx.save(); ctx.globalAlpha = 0.26 * (p.alpha == null ? 1 : p.alpha); ctx.fillStyle = '#000'; ctx.font = '36px Inter'; ctx.textAlign = 'center'; ctx.fillText(p.name, x + Math.sin(lean) * 160 * s, y - 395 * s * (p.sy || 1)); ctx.restore(); }
+  return [x + (neck[0] + Math.sin(lean) * 40) * s, y + head[1] * s * (p.sy || 1)];
+}
+function heart(x, y, r, col = '#ff3b5c', a = 1) { ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.scale(r / 30, r / 30); ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, 22); ctx.bezierCurveTo(-46, -8, -20, -44, 0, -18); ctx.bezierCurveTo(20, -44, 46, -8, 0, 22); ctx.fill(); ctx.restore(); }
+function sparkle(x, y, r, col) { ctx.save(); ctx.translate(x, y); ctx.fillStyle = col; ctx.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, rr = k % 2 ? r * 0.35 : r; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); ctx.restore(); }
+function aura(x, y, t, a) { if (a <= 0) return; ctx.save(); const g = ctx.createRadialGradient(x, y - 170, 20, x, y - 170, 260); g.addColorStop(0, `rgba(140,90,255,${0.45 * a})`); g.addColorStop(1, 'rgba(140,90,255,0)'); ctx.fillStyle = g; ctx.fillRect(x - 280, y - 450, 560, 560);
+  for (let k = 0; k < 10; k++) { const ph = (t * 1.3 + hash(k)) % 1; sparkle(x + (hash(k * 3) - 0.5) * 240, y - ph * 380, 14 * (1 - ph) * a, k % 2 ? '#a07aff' : '#ffd23f'); } ctx.restore(); }
+// ---------- embaixadinha ----------
+const PLAYERS = ['Adelan', 'Henrique', 'Bernardo', 'Pedro', 'Daniel', 'José Henrique', 'Luiz Otávio'];
+const ppos = i => { const a = -Math.PI / 2 + i / 7 * Math.PI * 2; return [FX + Math.cos(a) * 300, GY + Math.sin(a) * 120, 1 + Math.sin(a) * 0.1]; };
+const ORDER = [0, 3, 6, 2, 5, 1, 4];
+// cada vez: 2 toquinhos (0.45 s) + passe (0.6 s)
+const STEP = 1.5;
+function ballState(t) {
+  const base = t; let n = Math.floor(base / STEP), lt = base - n * STEP;
+  const who = k => { let i = ORDER[((k % 7) + 7) % 7]; if (i === 0 && t > T_PULL1) i = ORDER[(((k + 1) % 7) + 7) % 7]; return i; };
+  const a = who(n), b = who(n + 1); const [ax, ay, as] = ppos(a), [bx, by] = ppos(b);
+  const footA = [ax + 40 * as, ay - 30];
+  if (lt < 0.9) { const k = Math.floor(lt / 0.45), q = (lt - k * 0.45) / 0.45; return { x: footA[0], y: footA[1] - Math.sin(q * Math.PI) * 170, kicker: a, kick: q < 0.15 || q > 0.85 ? 1 : 0 }; }
+  const q = (lt - 0.9) / 0.6; return { x: lerp(footA[0], bx + 40, q), y: lerp(footA[1], by - 30, q) - Math.sin(q * Math.PI) * 260, kicker: -1, kick: 0 };
+}
+function ball(x, y, t) { ctx.save(); ctx.translate(x, y); ctx.rotate(t * 8); ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(0, 0, 26, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = INK; ctx.beginPath(); for (let k = 0; k < 5; k++) { const a = k * 1.2566; ctx.lineTo(Math.cos(a) * 10, Math.sin(a) * 10); } ctx.fill(); ctx.restore(); }
+// ---------- quadro ----------
+window.renderFrame = function (t) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  // parede branca + rodapé
+  ctx.fillStyle = '#fbfbf8'; ctx.fillRect(0, 0, W, H);
+  const cx = camX(t), ox = W / 2 - cx; let shake = 0;
+  if (t > T_HIT && t < T_HIT + 0.35) shake = (1 - (t - T_HIT) / 0.35) * 18;
+  const Z = 1.38; ctx.translate(540 + Math.sin(t * 90) * shake, 1240 + Math.cos(t * 70) * shake); ctx.scale(Z, Z); ctx.translate(-cx, -GY);
+  ctx.fillStyle = '#f0efea'; ctx.fillRect(cx - 2000, GY + 40, 4000, H); ctx.strokeStyle = '#d8d6cf'; ctx.lineWidth = 6; line(cx - 2000, GY + 40, cx + 2000, GY + 40);
+  // 1) quarteto de melhores amigas
+  const Q = ['Lívia', 'Luana', 'Alairis', 'Nicoly'];
+  Q.forEach((n, i) => { const x = QX - 300 + i * 200, j = Math.max(0, Math.sin(t * 5 + (t > 1.5 && t < 3 ? 0 : i))) * (t % 4 < 2 ? 28 : 6);
+    fig({ x, y: GY, lift: j, girl: true, name: n, face: i < 2 ? 1 : -1, la: i === 0 ? 0.35 : 1.55, ra: i === 3 ? 0.35 : 1.55, mouth: Math.floor(t * 3 + i) % 3 === 0 ? 'o' : null }); });
+  if (t < 9) { ctx.save(); ctx.globalAlpha = 0.5; ctx.font = '44px Luckiest'; ctx.fillStyle = '#ff9ec4'; ctx.textAlign = 'center'; for (let k = 0; k < 3; k++) { const ph = (t * 0.6 + k / 3) % 1; ctx.globalAlpha = 0.6 * (1 - ph); ctx.fillText('haha', QX - 250 + k * 240, GY - 420 - ph * 120); } ctx.restore(); }
+  // 2) Ruan e Manuella abraçados
+  { const sw = Math.sin(t * 2) * 0.05; fig({ x: CPX - 55, y: GY, name: 'Ruan', face: 1, lean: 0.12 + sw, la: 0.4, ra: 1.75, mouth: null, blink: Math.floor(t * 2) % 5 === 0 });
+    fig({ x: CPX + 55, y: GY, girl: true, name: 'Manuella', face: -1, lean: -0.12 + sw, la: 1.75, ra: 0.4 });
+    for (let k = 0; k < 5; k++) { const ph = (t * 0.45 + k / 5) % 1; heart(CPX + Math.sin(ph * 9 + k) * 50, GY - 510 - ph * 240, 18 + 10 * Math.sin(ph * Math.PI), '#ff3b5c', 1 - ph); }
+    heart(CPX, GY - 470, 26 * (1 + 0.12 * Math.sin(t * 6))); }
+  // 3) Clarisse (e Jordana até ser puxada)
+  const adx = t < T_FLY1 ? null : lerp(ppos(0)[0], CLX + 115, sg(t, T_FLY1, T_LAND1));
+  fig({ x: CLX, y: GY, girl: true, name: 'Clarisse', face: t > T_LAND1 - 0.4 ? 1 : (Math.sin(t) > 0 ? 1 : -1), la: 0.35, ra: t > T_LAND1 + 0.3 ? 0.9 : 0.35, mouth: t > T_LAND1 && t < T_LAND1 + 1 ? 'o' : null });
+  // Jordana
+  let jx = JX0, jl = 0, ja = 0; if (t > T_FLY2) { const q = sg(t, T_FLY2, T_LAND2); jx = lerp(JX0, ISO, q); jl = Math.sin(q * Math.PI) * 380; }
+  if (t > T_PULL2 && t < T_LAND2 + 0.2) ja = Math.min(1, (t - T_PULL2) * 2) * (t > T_LAND2 ? 1 - (t - T_LAND2) / 0.2 : 1);
+  aura(jx, GY - jl, t, ja);
+  if (t > T_FLY2 && t < T_LAND2) for (let k = 0; k < 14; k++) { const tt = t - k * 0.05, q = sg(tt, T_FLY2, T_LAND2); sparkle(lerp(JX0, ISO, q), GY - 170 - Math.sin(q * Math.PI) * 380 + (hash(k) - 0.5) * 80, 12 * (1 - k / 14), k % 2 ? '#a07aff' : '#ffd23f'); }
+  const jface = t > T_BOY ? 1 : -1;
+  fig({ x: jx, y: GY, lift: jl, girl: true, name: 'Jordana', face: jface, la: t > T_PULL2 && t < T_LAND2 ? 2.4 : 0.35, ra: t > T_PULL2 && t < T_LAND2 ? 2.4 : 0.35, rot: t > T_FLY2 && t < T_LAND2 ? Math.sin(t * 6) * 0.15 : 0, mouth: t > T_PULL2 && t < T_LAND2 ? 'o' : t > T_LAND2 && t < T_BOY ? 'flat' : null });
+  if (t > T_LAND2 + 0.6 && t < T_NAME + 0.4) { ctx.save(); ctx.globalAlpha = 0.5; ctx.font = '60px Luckiest'; ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.fillText('.'.repeat(1 + Math.floor((t - T_LAND2 - 0.6) * 2) % 3), ISO, GY - 380); ctx.restore(); }
+  if (t > T_HIT + 0.2 && t < T_BOY + 2) { const s = pop(t - T_HIT - 0.2, 0.25); ctx.save(); ctx.translate(ISO + 10, GY - 400); ctx.scale(s, s); ctx.font = '90px Luckiest'; ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.fillText(t > T_BOY + 0.3 ? '!!' : '?', 0, 0); ctx.restore(); }
+  // 4) roda de embaixadinha
+  const bs = ballState(t), order = [...Array(7).keys()].sort((a, b) => ppos(a)[1] - ppos(b)[1]);
+  order.forEach(i => { if (i === 0 && t > T_PULL1) return; const [x, y, s] = ppos(i), kick = bs.kicker === i ? bs.kick : 0;
+    fig({ x, y, s, name: PLAYERS[i], face: x < FX ? 1 : -1, rl: kick ? -1.0 : 0.22, la: 0.6, ra: 0.6, lift: bs.kicker === i ? 4 : 0 }); });
+  if (t < T_LAND2 + 4) ball(bs.x, bs.y, t);
+  // Adelan sendo puxado
+  if (t > T_PULL1) { const [px0, py0] = ppos(0); let ax = px0, al = 0; const a = Math.min(1, (t - T_PULL1) * 2) * (t > T_LAND1 ? Math.max(0, 1 - (t - T_LAND1) / 0.3) : 1);
+    if (t > T_PULL1 && t < T_FLY1) al = (t - T_PULL1) / (T_FLY1 - T_PULL1) * 60;
+    if (t >= T_FLY1) { const q = sg(t, T_FLY1, T_LAND1); ax = adx; al = 60 * (1 - q) + Math.sin(q * Math.PI) * 420; }
+    aura(ax, GY - al, t, a);
+    if (t > T_FLY1 && t < T_LAND1) for (let k = 0; k < 14; k++) { const tt = t - k * 0.05, q = sg(tt, T_FLY1, T_LAND1); sparkle(lerp(px0, CLX + 115, q), GY - 170 - (60 * (1 - q) + Math.sin(q * Math.PI) * 420) + (hash(k) - 0.5) * 80, 12 * (1 - k / 14), k % 2 ? '#a07aff' : '#ffd23f'); }
+    fig({ x: ax, y: GY, lift: al, name: 'Adelan', face: -1, la: t < T_LAND1 ? 2.4 : 0.9, ra: t < T_LAND1 ? 2.4 : 0.35, rot: t > T_FLY1 && t < T_LAND1 ? Math.sin(t * 7) * 0.2 : 0, mouth: t < T_LAND1 ? 'o' : null });
+    // dois coraçõezinhos
+    if (t > T_LAND1 + 0.3) { [[-1, 0], [1, 0.35]].forEach(([d, dl]) => { const s = pop(t - T_LAND1 - 0.3 - dl, 0.35); if (s > 0) heart(CLX + 57 + d * 60, GY - 490 + Math.sin(t * 3 + d) * 10, 34 * s * (1 + 0.08 * Math.sin(t * 6 + d))); }); }
+  }
+  // 5) o nome TARSO cai do céu, brota e vira um menino
+  if (t > T_NAME && t < T_SPROUT + 0.8) { const q = prog(t, T_NAME, T_HIT), y = lerp(-1300, GY - 20, q * q), a = t > T_SPROUT ? 1 - prog(t, T_SPROUT, T_SPROUT + 0.8) : 1;
+    ctx.save(); ctx.globalAlpha = a; ctx.translate(TX, y); ctx.rotate(t < T_HIT ? Math.sin(t * 9) * 0.12 : 0); const sq = t > T_HIT ? 1 - 0.25 * Math.max(0, 1 - (t - T_HIT) / 0.25) : 1; ctx.scale(1 / sq, sq);
+    ctx.font = '120px Luckiest'; ctx.textAlign = 'center'; ctx.lineWidth = 14; ctx.strokeStyle = INK; ctx.strokeText('TARSO', 0, 0); ctx.fillStyle = '#ffd23f'; ctx.fillText('TARSO', 0, 0); ctx.restore(); }
+  if (t > T_HIT && t < T_HIT + 0.9) { const q = (t - T_HIT) / 0.9; ctx.save(); ctx.globalAlpha = 1 - q; ctx.fillStyle = '#cfcac0'; for (let k = 0; k < 12; k++) { const d = (k < 6 ? -1 : 1), r = 20 + q * 180 * (0.5 + hash(k)); ctx.beginPath(); ctx.arc(TX + d * r, GY + 20 - q * 50 * hash(k + 3), 16 * (1 - q * 0.5), 0, 7); ctx.fill(); } ctx.restore(); }
+  if (t > T_SPROUT && t < T_BOY + 0.4) { const g = sg(t, T_SPROUT, T_BOY), h = 40 + g * 240, a = t > T_BOY ? 1 - (t - T_BOY) / 0.4 : 1;
+    ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = '#3aa34a'; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(TX, GY + 30); ctx.quadraticCurveTo(TX + Math.sin(t * 4) * 20, GY - h / 2, TX, GY + 30 - h); ctx.stroke();
+    ctx.fillStyle = '#5fd06a'; [[-1, 0.45], [1, 0.7]].forEach(([d, f]) => { ctx.save(); ctx.translate(TX, GY + 30 - h * f); ctx.rotate(d * 0.6); ctx.beginPath(); ctx.ellipse(d * 30 * g + d * 10, 0, 34 * (0.3 + g), 14 * (0.3 + g), 0, 0, 7); ctx.fill(); ctx.restore(); });
+    ctx.fillStyle = '#7a5a3a'; ctx.beginPath(); ctx.ellipse(TX, GY + 36, 60, 14, 0, 0, 7); ctx.fill(); ctx.restore(); }
+  if (t > T_BOY - 0.2) { for (let k = 0; k < 16; k++) { const q = prog(t, T_BOY - 0.2, T_BOY + 0.8); if (q >= 1) break; const a = k / 16 * 6.283; sparkle(TX + Math.cos(a) * 200 * q, GY - 170 + Math.sin(a) * 200 * q, 18 * (1 - q), k % 2 ? '#ffd23f' : '#5fd06a'); }
+    const g = sg(t, T_BOY, T_BOY + 0.9), wave = t > T_BOY + 1.2 ? Math.sin(t * 9) * 0.4 : 0;
+    fig({ x: TX, y: GY, sy: Math.max(0.02, g), sx: lerp(0.6, 1, g), name: g > 0.9 ? 'Tarso' : null, face: -1, la: 0.35, ra: t > T_BOY + 1.2 ? 2.6 + wave : 0.35 });
+  }
+  // fade final
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (t < 0.4) { ctx.fillStyle = `rgba(255,255,255,${1 - t / 0.4})`; ctx.fillRect(0, 0, W, H); }
+  if (t > TOTAL - 0.6) { ctx.fillStyle = `rgba(255,255,255,${prog(t, TOTAL - 0.6, TOTAL)})`; ctx.fillRect(0, 0, W, H); }
+};
+window.getInfo = () => ({ total: TOTAL, scenes: [[0, 4], [4, 4], [8, 4], [12, 5], [17, 6], [23, 4.5], [27.5, 3], [30.5, 3], [33.5, 3.5]] });
+Promise.all([document.fonts.load('100px Luckiest'), document.fonts.load('40px Inter')]).then(() => { window.READY = true; renderFrame(+(location.hash.slice(1) || 0)); });
+</script>
+</body></html>
