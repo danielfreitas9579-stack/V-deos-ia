@@ -1,0 +1,31 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Luckiest; src: url(fonts/luckiest.woff2); }
+@font-face { font-family: Inter; src: url(fonts/Inter-Bold.otf); }
+html,body{margin:0;background:#000} canvas{display:block}
+</style></head>
+<body>
+<canvas id="cv" width="1080" height="1920"></canvas>
+<script>
+const W = 1080, H = 1920, TOTAL = 28;
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, p) => a + (b - a) * p, easeOut = p => 1 - Math.pow(1 - p, 3), prog = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+function pop(dt, dur = 0.25) { if (dt <= 0) return 0; const p = dt / dur; if (p >= 1) return 1; return p < 0.6 ? lerp(0.5, 1.15, easeOut(p / 0.6)) : lerp(1.15, 1, easeOut((p - 0.6) / 0.4)); }
+function txt(s, x, y, size, fill) { ctx.font = `${size}px Luckiest`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = size * 0.22; ctx.strokeStyle = '#111'; ctx.strokeText(s, x, y); ctx.fillStyle = fill; ctx.fillText(s, x, y); }
+window.renderFrame = function (t) {
+  const T = window.T, g = render3D(t), fx = getFX(), sh = (fx.shake || 0) * 22;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(g, Math.sin(t * 90) * sh - 10, Math.cos(t * 70) * sh - 18, W + 20, H + 36);
+  if (t > T.crossE - 0.3 && t < T.goal) { const s = pop(t - T.crossE + 0.3, 0.3); ctx.save(); ctx.translate(540, 420); ctx.rotate(-0.05); ctx.scale(s, s); txt('BICICLETA!', 0, 0, 130, '#ffd23f'); ctx.restore(); }
+  if (t > T.goal && t < T.shirt + 0.6) { const s = pop(t - T.goal, 0.3) * (1 + 0.05 * Math.sin(t * 12)); ctx.save(); ctx.translate(540, 520); ctx.scale(s, s); txt('GOOOOOL!', 0, 0, 170, '#fff'); txt('DO ADELAN!', 0, 150, 90, '#ffd23f'); ctx.restore(); }
+  if (t > T.cut && t < T.back && fx.dudao) { const [x, y] = fx.dudao, s = pop(t - T.cut - 0.2, 0.25); ctx.save(); ctx.translate(clamp(x * W + 120, 300, 780), clamp(y * H - 380, 260, 1400)); ctx.scale(s, s); ctx.fillStyle = '#fff'; ctx.strokeStyle = '#111'; ctx.lineWidth = 10;
+    ctx.beginPath(); ctx.roundRect(-300, -100, 600, 200, 60); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-120, 95); ctx.lineTo(-190, 200); ctx.lineTo(-40, 95); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.fillRect(-118, 88, 76, 14);
+    txt('GOOOOOOL!!!', 0 + Math.sin(t * 40) * 3, 6, 100, '#ff3b30'); ctx.restore(); }
+  if (t < 0.4) { ctx.fillStyle = `rgba(255,255,255,${1 - t / 0.4})`; ctx.fillRect(0, 0, W, H); }
+  if (t > T.fly + 1.0 && t < T.fly + 1.4) { const f = 1 - Math.abs(t - T.fly - 1.2) / 0.2; ctx.fillStyle = `rgba(255,255,255,${f})`; ctx.fillRect(0, 0, W, H); }
+  if (t > TOTAL - 0.6) { ctx.fillStyle = `rgba(0,0,0,${prog(t, TOTAL - 0.6, TOTAL)})`; ctx.fillRect(0, 0, W, H); }
+};
+window.getInfo = () => ({ total: TOTAL, scenes: [[0, 3], [3, 3], [6, 3], [9, 3], [12, 1.5], [13.5, 1.5], [15, 1.5], [17, 3], [20.5, 2], [22.6, 1.8], [24.5, 3]] });
+Promise.all([document.fonts.load('100px Luckiest'), document.fonts.load('40px Inter')]).then(() => { const sc = document.createElement('script'); sc.type = 'module'; sc.src = 'scene3d.js'; document.body.appendChild(sc); const w = () => window.READY3D ? (window.READY = true, renderFrame(+(location.hash.slice(1) || 0))) : setTimeout(w, 50); w(); });
+</script>
+</body></html>
