@@ -83,3 +83,6 @@ video31/audio/*.wav
 video31/render.log
 video32/audio/*.wav
 video32/render.log
+video33/render.log
+video33/audio/*.wav
+video33/audio/lines/

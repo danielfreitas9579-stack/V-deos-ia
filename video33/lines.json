@@ -1,0 +1,118 @@
+{
+ "lines": {
+  "a0": 0.687,
+  "a1": 2.762,
+  "b0": 0.921,
+  "b1": 2.807,
+  "b2": 1.909,
+  "c0": 2.123,
+  "c1": 3.288,
+  "c2": 1.673,
+  "c3": 2.768,
+  "d0": 2.224,
+  "d1": 3.409,
+  "e0": 1.9,
+  "e1": 1.941,
+  "f0": 2.088,
+  "f1": 2.634,
+  "f2": 0.986
+ },
+ "meta": [
+  [
+   0,
+   "a0",
+   "nar",
+   "PARTE *1*"
+  ],
+  [
+   0,
+   "a1",
+   "nar",
+   "19 ANOS... E *30 DIAS* PRA MUDAR *TUDO*"
+  ],
+  [
+   1,
+   "b0",
+   "nar",
+   "ESSE É O *LÉO*"
+  ],
+  [
+   1,
+   "b1",
+   "nar",
+   "ROUPA *RASGADA* CABELO QUE NÃO VÊ *PENTE* HÁ MESES"
+  ],
+  [
+   1,
+   "b2",
+   "nar",
+   "E UM *CHEIRO* QUE CHEGA *ANTES* DELE"
+  ],
+  [
+   2,
+   "c0",
+   "nar",
+   "EM CASA... *NINGUÉM* ACREDITA NELE"
+  ],
+  [
+   2,
+   "c1",
+   "pai",
+   "OLHA O SEU *PRIMO*... E *VOCÊ*?"
+  ],
+  [
+   2,
+   "c2",
+   "irm",
+   "SAI DAQUI... TÁ *FEDENDO*!"
+  ],
+  [
+   2,
+   "c3",
+   "mae",
+   "EU TENHO *VERGONHA* DE DIZER QUE VOCÊ É MEU *FILHO*"
+  ],
+  [
+   3,
+   "d0",
+   "nar",
+   "NAQUELA NOITE... ELE SE OLHOU NO *ESPELHO*"
+  ],
+  [
+   3,
+   "d1",
+   "leo",
+   "DAQUI A *30 DIAS* EU VOU SER O *ORGULHO* DESSA FAMÍLIA"
+  ],
+  [
+   4,
+   "e0",
+   "nar",
+   "A META? *300 MIL* POR *SEMANA*"
+  ],
+  [
+   4,
+   "e1",
+   "nar",
+   "DIA *1* DE *30* COMEÇA AGORA"
+  ],
+  [
+   5,
+   "f0",
+   "nar",
+   "E *VOCÊS* DECIDEM O PRIMEIRO PASSO"
+  ],
+  [
+   5,
+   "f1",
+   "nar",
+   "ARRUMA O *CABELO* OU TROCA A *ROUPA RASGADA*?"
+  ],
+  [
+   5,
+   "f2",
+   "nar",
+   "*COMENTA* AÍ!"
+  ]
+ ]
+}
