@@ -55,7 +55,7 @@ uniform vec3 uCam; uniform vec3 uSky, uPow, uEmC; uniform vec4 uRoom; // sala: c
 uniform vec3 uFp, uFd, uFc; uniform vec4 uFx; // lanterna: x tan externo, y ligada, z textura do mapa, w tremor
 uniform vec3 uBp, uBn, uBc; // rebote falso da lanterna
 uniform vec4 uPL[NPL * 2]; // luzes pontuais dinâmicas: pos.xyz, raio ; cor.rgb, _
-uniform vec4 uGl[NGL * 2]; // reflexos de luminárias: pos.xyz, tam ; cor.rgb, _
+uniform vec4 uGl[NGL * 2 + 1]; // reflexos de luminárias: pos.xyz, tam ; cor.rgb, _
 uniform vec4 uFog; uniform vec3 uFogC; // densidade, altura-base, altura-queda, dispersão ; cor
 uniform float uExp, uTime, uFlash; uniform vec2 uRes;
 #ifdef MIRROR
@@ -91,7 +91,7 @@ void main(){
 #endif
   vec3 alb; float rough, metal = 0., alpha = 1., emi = vEm; vec3 nt = vec3(0., 0., 1.); vec2 uv = vUv;
 #ifdef SKIN
-  alb = texture(uSkA, uv).rgb; alb *= alb; vec4 nn = texture(uSkN, uv); nt.xy = nn.xy * 2. - 1.; rough = nn.z; emi = nn.w > .5 ? 0. : 0.;
+  alb = texture(uSkA, uv).rgb; alb *= alb * .40; vec4 nn = texture(uSkN, uv); nt.xy = nn.xy * 2. - 1.; rough = nn.z; emi = nn.w > .5 ? 0. : 0.;
 #elif defined(DECAL)
   vec4 c = vLay.x < .5 ? texture(uD0, uv) : texture(uD1, uv); alb = c.rgb * vT; alpha = c.a; rough = vWw.y; if (vWw.x > .5) emi = abs(vEm); if (alpha < .01) discard;
 #elif defined(GLASS)
@@ -134,7 +134,7 @@ void main(){
   vec3 fl = vec3(0.); float fdist = 0.;
   if (uFx.y > .5) {
     vec3 L = uFp - vW; float d2 = dot(L, L); fdist = sqrt(d2); L /= fdist; vec3 q = vF.xyz / vF.w; float r = length(q.xy);
-    if (vF.w > 0. && r < 1.) { vec2 sv = q.xy * .5 + .5; float ck = cone(r) * (.86 + .28 * texture(uNoise, q.xy * .23 + .4).r); float s = shadow(vec3(sv, q.z * .5 + .5)); float at = ck * s / (d2 * .30 + 1.3); vec3 c = uFc * mix(vec3(1.), vec3(.80, .93, 1.12), smoothstep(.35, 1., r)) * at; float nl = sat(dot(N, L));
+    if (vF.w > 0. && r < 1.) { vec2 sv = q.xy * .5 + .5; float ck = cone(r) * (.86 + .28 * texture(uNoise, q.xy * .23 + .4).r); float s = shadow(vec3(sv, q.z * .5 + .5)); float at = ck * s / (d2 * .21 + 1.95); vec3 c = uFc * mix(vec3(1.), vec3(.80, .93, 1.12), smoothstep(.35, 1., r)) * at; float nl = sat(dot(N, L));
 #ifdef SKIN
       nl = sat((dot(N, L) + .25) / 1.25);
 #endif
@@ -147,7 +147,7 @@ void main(){
   { vec2 su = gl_FragCoord.xy / uRes; float dt = texture(uNoise, vW.zy * .55).r, dr = texture(uNoise, vec2(vW.z * 1.7, vW.y * .33)).g; vec3 rf = texture(uRef, su + (dr - .5) * .010).rgb; rf = rf * rf; float m = smoothstep(.52, .78, dt) * .75 + .16 * dr; col = mix(rf * vec3(.80, .92, .88) / uExp * .92, col * 1.6 + E * .06, m); }
 #endif
 #ifdef SKIN
-  { float rim = pow(1. - sat(dot(N, V)), 3.); col += (E * .5 + fl * .06) * rim * .35; }
+  { float rim = pow(1. - sat(dot(N, V)), 3.); col += (E * .5 + fl * .06) * rim * .16; }
   if (uSkin.x > 0.) { float ds = texture(uNoise, vW.xy * .9 + vW.z * .7).r; float e = ds - uSkin.x * 1.15 + .08; if (e < 0.) discard; }
 #endif
 #ifdef DECAL
