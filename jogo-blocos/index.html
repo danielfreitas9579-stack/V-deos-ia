@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Mundo de blocos</title>
+<meta name="claude:search" content="Jogo 3D de blocos em estilo voxel, parecido com jogos de construção e sobrevivência. O jogador anda por um terreno de grama, terra e pedra com árvores, pula, quebra e coloca blocos. Câmera em terceira pessoa, joystick e botões na tela para celular, teclado e mouse no PC.">
+<style>
+:root{--bg:#87c5ff;--ui:rgba(0,0,0,.35);--fg:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#87c5ff;--ui:rgba(0,0,0,.45);--fg:#fff}}
+:root[data-theme="dark"]{--bg:#87c5ff;--ui:rgba(0,0,0,.45);--fg:#fff}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);touch-action:none;user-select:none;-webkit-user-select:none;font-family:system-ui,sans-serif}
+canvas{display:block}
+#cross{position:fixed;left:50%;top:45%;width:22px;height:22px;margin:-11px;pointer-events:none}
+#cross:before,#cross:after{content:"";position:absolute;background:#fff;box-shadow:0 0 2px #000}
+#cross:before{left:10px;top:0;width:2px;height:22px}#cross:after{top:10px;left:0;height:2px;width:22px}
+#joy{position:fixed;left:24px;bottom:24px;width:130px;height:130px;border-radius:50%;background:var(--ui);touch-action:none}
+#knob{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.7)}
+.btn{position:fixed;width:70px;height:70px;border-radius:50%;background:var(--ui);color:var(--fg);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.5);touch-action:none}
+#jump{right:24px;bottom:30px}#brk{right:104px;bottom:90px}#plc{right:24px;bottom:120px}
+#bar{position:fixed;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
+#bar div{width:40px;height:40px;border:3px solid rgba(255,255,255,.4);border-radius:6px}
+#bar div.on{border-color:#fff}
+#help{position:fixed;top:62px;left:50%;transform:translateX(-50%);color:#fff;font-size:12px;text-shadow:0 1px 2px #000;text-align:center;width:90%}
+</style></head><body>
+<div id="cross"></div><div id="bar"></div>
+<div id="help">Arraste a tela para olhar · PC: WASD, espaço, clique esq. quebra, dir. coloca, 1-5 troca bloco</div>
+<div id="joy"><div id="knob"></div></div>
+<div class="btn" id="jump">PULAR</div><div class="btn" id="brk">QUEBRAR</div><div class="btn" id="plc">COLOCAR</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const COLORS={1:0x5fae3a,2:0x8a5a2b,3:0x888888,4:0x6b4423,5:0x2f8f2f};// grama, terra, pedra, tronco, folha
+const N=40,HMAX=24,world=new Uint8Array(N*N*HMAX);
+const id=(x,y,z)=>x+N*(z+N*y);
+const get=(x,y,z)=>(x<0||z<0||y<0||x>=N||z>=N||y>=HMAX)?0:world[id(x,y,z)];
+const set=(x,y,z,v)=>{if(!(x<0||z<0||y<0||x>=N||z>=N||y>=HMAX))world[id(x,y,z)]=v};
+// terreno
+for(let x=0;x<N;x++)for(let z=0;z<N;z++){const h=Math.floor(5+2.5*Math.sin(x*.21)+2.5*Math.cos(z*.17)+1.5*Math.sin((x+z)*.11));
+ for(let y=0;y<=h;y++)set(x,y,z,y===h?1:y>h-3?2:3);}
+// árvores
+for(let i=0;i<14;i++){const x=3+Math.floor(Math.random()*(N-6)),z=3+Math.floor(Math.random()*(N-6));let y=HMAX-1;while(y>0&&!get(x,y,z))y--;
+ for(let k=1;k<=4;k++)set(x,y+k,z,4);for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)for(let dy=3;dy<=5;dy++){if(Math.abs(dx)+Math.abs(dz)+(dy-3)<5&&!get(x+dx,y+dy,z+dz))set(x+dx,y+dy,z+dz,5);}}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x87c5ff);scene.fog=new THREE.Fog(0x87c5ff,30,70);
+const cam=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,200);
+const ren=new THREE.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(2,devicePixelRatio));ren.setSize(innerWidth,innerHeight);document.body.prepend(ren.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x556655,.9));const sun=new THREE.DirectionalLight(0xffffff,.7);sun.position.set(30,50,20);scene.add(sun);
+const geo=new THREE.BoxGeometry(1,1,1);const meshes={};
+function rebuild(){for(const t in COLORS){if(meshes[t])scene.remove(meshes[t]);}
+ const lists={};for(let y=0;y<HMAX;y++)for(let z=0;z<N;z++)for(let x=0;x<N;x++){const v=get(x,y,z);if(!v)continue;
+  if(get(x+1,y,z)&&get(x-1,y,z)&&get(x,y+1,z)&&get(x,y-1,z)&&get(x,y,z+1)&&get(x,y,z-1))continue;(lists[v]=lists[v]||[]).push([x,y,z]);}
+ const m=new THREE.Matrix4();for(const t in COLORS){const L=lists[t]||[];const im=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial({color:COLORS[t]}),Math.max(1,L.length));
+  im.count=L.length;L.forEach((p,i)=>{m.makeTranslation(p[0]+.5,p[1]+.5,p[2]+.5);im.setMatrixAt(i,m)});im.userData.list=L;meshes[t]=im;scene.add(im);}}
+rebuild();
+// jogador
+const player=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(.6,.9,.35),new THREE.MeshLambertMaterial({color:0x2f6fd6}));body.position.y=1.05;
+const head=new THREE.Mesh(new THREE.BoxGeometry(.5,.5,.5),new THREE.MeshLambertMaterial({color:0xe0b08a}));head.position.y=1.75;
+const legM=new THREE.MeshLambertMaterial({color:0x2b2b55});const legL=new THREE.Mesh(new THREE.BoxGeometry(.25,.6,.3),legM),legR=legL.clone();legL.position.set(-.15,.3,0);legR.position.set(.15,.3,0);
+player.add(body,head,legL,legR);scene.add(player);
+const P={x:N/2,y:HMAX,z:N/2,vy:0,ground:false};let yaw=0,pitch=-.3,sel=1;
+const solid=(x,y,z)=>get(Math.floor(x),Math.floor(y),Math.floor(z))>0;
+function collide(x,y,z){const r=.3;for(const dx of[-r,r])for(const dz of[-r,r])for(const dy of[.05,.9,1.75])if(solid(x+dx,y+dy,z+dz))return true;return false}
+// controles
+const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.key>='1'&&e.key<='5'){sel=+e.key;drawBar()}});addEventListener('keyup',e=>keys[e.code]=false);
+let joy={x:0,y:0},jumpReq=false;const joyEl=document.getElementById('joy'),knob=document.getElementById('knob');let joyId=null;
+joyEl.addEventListener('pointerdown',e=>{joyId=e.pointerId;joyEl.setPointerCapture(e.pointerId);moveJoy(e)});
+joyEl.addEventListener('pointermove',e=>{if(e.pointerId===joyId)moveJoy(e)});
+joyEl.addEventListener('pointerup',()=>{joyId=null;joy={x:0,y:0};knob.style.left='40px';knob.style.top='40px'});
+function moveJoy(e){const r=joyEl.getBoundingClientRect();let dx=e.clientX-r.left-65,dy=e.clientY-r.top-65;const d=Math.hypot(dx,dy);if(d>50){dx*=50/d;dy*=50/d}joy={x:dx/50,y:dy/50};knob.style.left=40+dx+'px';knob.style.top=40+dy+'px'}
+let look=null;ren.domElement.addEventListener('pointerdown',e=>{look={id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now(),moved:0,b:e.button}});
+addEventListener('pointermove',e=>{if(look&&e.pointerId===look.id){const dx=e.clientX-look.x,dy=e.clientY-look.y;look.moved+=Math.abs(dx)+Math.abs(dy);yaw-=dx*.006;pitch=Math.max(-1.2,Math.min(.6,pitch-dy*.005));look.x=e.clientX;look.y=e.clientY}});
+addEventListener('pointerup',e=>{if(look&&e.pointerId===look.id){if(e.pointerType==='mouse'&&look.moved<6)act(look.b===2?'place':'break');look=null}});
+addEventListener('contextmenu',e=>e.preventDefault());
+const tap=(el,f)=>el.addEventListener('pointerdown',e=>{e.stopPropagation();f()});
+tap(document.getElementById('jump'),()=>jumpReq=true);tap(document.getElementById('brk'),()=>act('break'));tap(document.getElementById('plc'),()=>act('place'));
+const bar=document.getElementById('bar');function drawBar(){bar.innerHTML='';for(let i=1;i<=5;i++){const d=document.createElement('div');d.style.background='#'+COLORS[i].toString(16).padStart(6,'0');if(i===sel)d.className='on';d.onpointerdown=e=>{e.stopPropagation();sel=i;drawBar()};bar.appendChild(d)}}drawBar();
+// quebrar/colocar: raio a partir da câmera pelo centro da mira
+const ray=new THREE.Raycaster();
+function act(kind){ray.setFromCamera(new THREE.Vector2(0,.1),cam);ray.far=12;const hits=ray.intersectObjects(Object.values(meshes));if(!hits.length)return;
+ const h=hits[0],p=h.object.userData.list[h.instanceId];if(!p)return;
+ if(kind==='break'){set(p[0],p[1],p[2],0)}else{const n=h.face.normal;const q=[p[0]+Math.round(n.x),p[1]+Math.round(n.y),p[2]+Math.round(n.z)];
+  set(q[0],q[1],q[2],sel);if(collide(P.x,P.y,P.z)){set(q[0],q[1],q[2],0);return}}rebuild()}
+// loop
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ let f=-joy.y,s=joy.x;if(keys.KeyW)f+=1;if(keys.KeyS)f-=1;if(keys.KeyA)s-=1;if(keys.KeyD)s+=1;
+ const sp=5,fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
+ const mx=(fx*f+rx*s)*sp*dt,mz=(fz*f+rz*s)*sp*dt;
+ if(!collide(P.x+mx,P.y,P.z))P.x+=mx;if(!collide(P.x,P.y,P.z+mz))P.z+=mz;
+ if((keys.Space||jumpReq)&&P.ground){P.vy=7.5}jumpReq=false;
+ P.vy-=20*dt;const ny=P.y+P.vy*dt;if(collide(P.x,ny,P.z)){if(P.vy<0){P.ground=true;P.y=Math.floor(ny)+1}P.vy=0}else{P.y=ny;P.ground=false}
+ if(P.y<-10){P.x=N/2;P.z=N/2;P.y=HMAX;P.vy=0}
+ player.position.set(P.x,P.y,P.z);const moving=Math.abs(f)+Math.abs(s)>.1;if(moving)player.rotation.y=Math.atan2(-(fx*f+rx*s),-(fz*f+rz*s))+Math.PI;
+ const sw=moving?Math.sin(now*.012)*.6:0;legL.rotation.x=sw;legR.rotation.x=-sw;
+ const d=5;cam.position.set(P.x+Math.sin(yaw)*Math.cos(pitch)*d,P.y+1.6-Math.sin(pitch)*d,P.z+Math.cos(yaw)*Math.cos(pitch)*d);cam.lookAt(P.x,P.y+1.6,P.z);
+ ren.render(scene,cam);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)});
+</script></body></html>
