@@ -1,0 +1,290 @@
+[
+{
+"name": "plaster_paint",
+"id": 0,
+"scale": 2.4,
+"metal": 0,
+"albedo": [
+0.5455,
+0.5211,
+0.4563
+],
+"rough": 0.593
+},
+{
+"name": "plaster_dmg",
+"id": 1,
+"scale": 2.0,
+"metal": 0,
+"albedo": [
+0.2472,
+0.2156,
+0.1726
+],
+"rough": 0.846
+},
+{
+"name": "tile_wall",
+"id": 2,
+"scale": 1.2,
+"metal": 0,
+"albedo": [
+0.2842,
+0.3376,
+0.2561
+],
+"rough": 0.351
+},
+{
+"name": "tile_dmg",
+"id": 3,
+"scale": 1.2,
+"metal": 0,
+"albedo": [
+0.1767,
+0.1845,
+0.1365
+],
+"rough": 0.698
+},
+{
+"name": "floor_vinyl",
+"id": 4,
+"scale": 2.4,
+"metal": 0,
+"albedo": [
+0.1594,
+0.1522,
+0.1092
+],
+"rough": 0.528
+},
+{
+"name": "floor_dmg",
+"id": 5,
+"scale": 2.4,
+"metal": 0,
+"albedo": [
+0.1006,
+0.092,
+0.0661
+],
+"rough": 0.768
+},
+{
+"name": "ceil_tile",
+"id": 6,
+"scale": 2.4,
+"metal": 0,
+"albedo": [
+0.2807,
+0.2517,
+0.193
+],
+"rough": 0.886
+},
+{
+"name": "ceil_dmg",
+"id": 7,
+"scale": 3.0,
+"metal": 0,
+"albedo": [
+0.2656,
+0.2394,
+0.1856
+],
+"rough": 0.847
+},
+{
+"name": "concrete",
+"id": 8,
+"scale": 2.6,
+"metal": 0,
+"albedo": [
+0.1105,
+0.1072,
+0.093
+],
+"rough": 0.774
+},
+{
+"name": "concrete_dmg",
+"id": 9,
+"scale": 2.6,
+"metal": 0,
+"albedo": [
+0.0834,
+0.0794,
+0.0666
+],
+"rough": 0.637
+},
+{
+"name": "small_tile",
+"id": 10,
+"scale": 1.2,
+"metal": 0,
+"albedo": [
+0.3259,
+0.3204,
+0.2733
+],
+"rough": 0.364
+},
+{
+"name": "metal_paint",
+"id": 11,
+"scale": 1.2,
+"metal": 0,
+"albedo": [
+0.4413,
+0.4276,
+0.3779
+],
+"rough": 0.368
+},
+{
+"name": "metal_rust",
+"id": 12,
+"scale": 1.0,
+"metal": 0.35,
+"albedo": [
+0.0662,
+0.0182,
+0.004
+],
+"rough": 0.82
+},
+{
+"name": "steel",
+"id": 13,
+"scale": 0.8,
+"metal": 1,
+"albedo": [
+0.273,
+0.2799,
+0.2759
+],
+"rough": 0.393
+},
+{
+"name": "wood_door",
+"id": 14,
+"scale": 1.4,
+"metal": 0,
+"albedo": [
+0.3665,
+0.3317,
+0.2563
+],
+"rough": 0.545
+},
+{
+"name": "wood_dark",
+"id": 15,
+"scale": 1.0,
+"metal": 0,
+"albedo": [
+0.0347,
+0.0135,
+0.0052
+],
+"rough": 0.456
+},
+{
+"name": "cloth",
+"id": 16,
+"scale": 1.2,
+"metal": 0,
+"albedo": [
+0.3492,
+0.3211,
+0.2533
+],
+"rough": 0.93
+},
+{
+"name": "leather",
+"id": 17,
+"scale": 0.8,
+"metal": 0,
+"albedo": [
+0.025,
+0.0341,
+0.0205
+],
+"rough": 0.464
+},
+{
+"name": "plastic",
+"id": 18,
+"scale": 0.6,
+"metal": 0,
+"albedo": [
+0.4894,
+0.4724,
+0.4267
+],
+"rough": 0.512
+},
+{
+"name": "paper",
+"id": 19,
+"scale": 0.6,
+"metal": 0,
+"albedo": [
+0.4364,
+0.3777,
+0.2616
+],
+"rough": 0.94
+},
+{
+"name": "porcelain",
+"id": 20,
+"scale": 1.0,
+"metal": 0,
+"albedo": [
+0.5018,
+0.4859,
+0.4287
+],
+"rough": 0.23
+},
+{
+"name": "flesh",
+"id": 21,
+"scale": 0.7,
+"metal": 0,
+"albedo": [
+0.1551,
+0.1114,
+0.0916
+],
+"rough": 0.492
+},
+{
+"name": "ground",
+"id": 22,
+"scale": 2.4,
+"metal": 0,
+"albedo": [
+0.0102,
+0.0096,
+0.0086
+],
+"rough": 0.664
+},
+{
+"name": "floor_wood",
+"id": 23,
+"scale": 2.4,
+"metal": 0,
+"albedo": [
+0.0708,
+0.0274,
+0.0089
+],
+"rough": 0.503
+}
+]

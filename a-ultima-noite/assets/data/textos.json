@@ -1,0 +1,556 @@
+{
+"docs": {
+"d_prontuario": {
+"t": "Prontuário — Paciente S-07",
+"k": "maquina",
+"x": "HOSPITAL SANTA HELENA — ALA B\nPaciente: S-07          Leito: 07\nAdmissão: 02/06/1987\nResponsável: Dr. Anselmo Varga\n\nHoras acordado: ~~263~~  288\n\nObservações da enfermagem:\nParou de pedir para dormir no nono dia. Come pouco. Hoje perguntou por que o quarto não tem espelho. NÃO RESPONDER.\n\n{{Se você acordou, é porque eu consegui.\nA porta foi travada por fora. Tem um buraco na parede, atrás do armário caído. Abaixe-se e passe por ali.\nMe perdoa.\n— Marta}}"
+},
+"d_desenho": {
+"t": "Desenho a giz de cera",
+"k": "desenho",
+"x": "Uma figura alta demais para caber no papel. Quem desenhou deixou os olhos em branco.\n\n{{Ele só anda quando eu pisco.}}",
+"img": "draw0"
+},
+"d_q05": {
+"t": "Bilhete dobrado em quatro",
+"k": "mao",
+"x": "Não é um homem. Homens fazem sombra.\n\nEle aparece no canto do quarto quando o relógio para. Se eu fico quieto, ele vai embora. Se eu acendo a luz, ele vem ver quem acendeu.\n\nO doutor anotou tudo isso sorrindo.\n\n— leito 05"
+},
+"d_q06": {
+"t": "Diário do leito 06",
+"k": "mao",
+"x": "Dia 5 — Dão café a noite inteira. Se eu fecho os olhos, toca uma campainha.\n\nDia 8 — Já não sinto sono. Sinto fome de sono. É diferente.\n\nDia 10 — A enfermeira Marta chorou enquanto trocava meu curativo.\n\nDia 11 — Olhei para a janela à noite e o quarto estava lá, refletido. A cama. O abajur. Eu não."
+},
+"d_marta": {
+"t": "Bilhete da enfermeira Marta",
+"k": "mao",
+"x": "S-07,\n\nAs chaves da Ala B estão comigo. Se a energia cair, vou me trancar no banheiro do fim do corredor e esperar.\n\nO Dr. Varga mandou acorrentar as saídas. Ninguém entra, ninguém sai, até o fim da última noite.\n\nSe você o vir, não corra sem saber para onde. Ele escuta os passos. Entre num armário, apague a lanterna e espere ele desistir.\n\nE, por favor: não olhe para ele por muito tempo. É olhando que a gente o mantém aqui.\n\nMarta"
+},
+"d_recep": {
+"t": "Aviso ao plantão",
+"k": "maquina",
+"x": "AVISO AO PLANTÃO DA NOITE\n\n1. O armário de chaves atrás do balcão passou a ter segredo de três números.\n2. Por ordem da Diretoria, a combinação NÃO deve ser anotada.\n\n{{Mas eu sempre esqueço!!\nÉ a hora em que TODOS os relógios deste lugar pararam. É só olhar para a parede.\n— Neide, recepção}}"
+},
+"d_ronda": {
+"t": "Livro de ronda — vigia Osvaldo",
+"k": "mao",
+"x": "02:10 — Tudo calmo. Ala B trancada.\n\n02:50 — Câmera 7 com chuvisco. Dei um tapa no monitor.\n\n03:05 — Alguém parado no corredor principal. Alto. Achei que fosse suporte de soro. Fui ver. Nada.\n\n03:17 — Todos os relógios pararam. A câmera 4 está mostrando a minha própria sala. Estou me vendo de costas.\n\nTem alguém atrás de m"
+},
+"d_registro": {
+"t": "Registro de voluntários",
+"k": "maquina",
+"x": "PROJETO VIGÍLIA — VOLUNTÁRIOS\n\nS-01   71 h    parada cardíaca\nS-02   96 h    alta — não localizado\nS-03  140 h    fala com a parede. Sedado.\nS-04  152 h    parada cardíaca\nS-05  201 h    desaparecido DENTRO do quarto\nS-06  240 h    desaparecido DENTRO do quarto\nS-07  288 h    estável. Não projeta reflexo.\n\nObs.: a partir das 200 horas, todos descrevem a MESMA figura, com as mesmas palavras. Nenhum deles teve contato com os outros."
+},
+"d_jornal": {
+"t": "Gazeta da Serra — 3 de julho de 1987",
+"k": "jornal",
+"x": "FAMÍLIAS COBRAM NOTÍCIAS DE PACIENTES DO SANTA HELENA\n\nParentes de quatro pessoas internadas no hospital da serra dizem que não conseguem visitá-las desde maio. Em nota, a direção afirma que a ala passa por reforma.\n\nMoradores da estrada velha contam outra história: dizem que, de madrugada, todas as janelas do prédio ficam acesas ao mesmo tempo.\n\n\"Parece que ninguém dorme lá dentro\", disse uma vizinha."
+},
+"d_varga": {
+"t": "Diário do Dr. Anselmo Varga",
+"k": "mao",
+"x": "Clara não dorme há cinco meses. Nenhum remédio funciona. Ela tem nove anos e me pergunta se vai morrer de cansaço.\n\nSe eu conseguir que uma pessoa saudável viva sem dormir, salvo a minha filha.\n\nO Vigília-9 funciona. O preço é ele.\n\nClara o chama de Observador. Diz que ele não é mau. Diz que ele só precisa que alguém esteja sempre olhando.\n\nUm acordado. É tudo de que ele precisa para existir. Um só."
+},
+"d_clara": {
+"t": "Carta com letra de criança",
+"k": "mao",
+"x": "Papai,\n\no moço comprido ficou no pé da minha cama a noite toda. Eu perguntei se ele estava com sono e ele fez que não.\n\nEle disse que quando eu dormir ele some, mas que é para eu não ficar triste, porque ele acha outro.\n\nHoje eu acho que vou conseguir dormir.\n\nBeijo,\nClara"
+},
+"d_cirurgia": {
+"t": "Escala do centro cirúrgico",
+"k": "prancheta",
+"x": "14/08/1987 — SALA 1\n\n03:00   S-07\nProcedimento: seção do núcleo do sono (definitivo)\nCirurgião: A. Varga\nInstrumentadora: ~~Marta Reis~~  RECUSOU-SE\n\n{{Sem Marta eu opero sozinho.\nDepois desta noite, o sete não dorme nunca mais.}}"
+},
+"d_laudo": {
+"t": "Laudo radiológico",
+"k": "maquina",
+"x": "RAIO-X — CRÂNIO, S-07\n\nAs chapas foram embaralhadas de propósito. O técnico não quis que ninguém visse a imagem inteira.\n\n{{Se quiser mesmo ver, gire cada chapa até o crânio ficar na posição certa.\nQuando a luz atravessa a imagem completa, o nicho ao lado destrava.\nFoi lá que escondi o volante da \"autoclave 2\".}}"
+},
+"d_opera": {
+"t": "Anotações da operação",
+"k": "mao",
+"x": "03:09 — Paciente sedado. Primeira vez que o vejo de olhos fechados em doze dias.\n\n03:14 — As luzes baixaram. Ele está na sala. Não atrás de mim: em volta.\n\n03:17 — Entendi. Se o sete dormir agora, ele acaba. Todos nós acabamos com ele.\n\nNão posso deixar. Clara"
+},
+"d_ester": {
+"t": "Ordem de serviço",
+"k": "prancheta",
+"x": "MANUTENÇÃO — ESTERILIZAÇÃO\n\nA autoclave 2 (fundo da sala) não consta na planta. Não esquenta. Não tem tubulação.\n\nVolante retirado por ordem da Diretoria.\n\n{{Isso não é autoclave.\nIsso é uma porta.}}"
+},
+"d_vigilia": {
+"t": "PROJETO VIGÍLIA — confidencial",
+"k": "maquina",
+"x": "RESUMO\n\nPrivado de sono além de 200 horas, o cérebro humano deixa de sonhar para dentro e passa a sonhar para fora.\n\nO que ele sonha é sempre a mesma coisa.\n\nA entidade (\"O Observador\") não tem corpo próprio: ela existe enquanto houver alguém acordado para vê-la. Quanto mais tempo acordado, mais sólida ela fica. S-05 e S-06 foram tocados. Não sobrou nada nos leitos.\n\nS-07 é o mais estável dos sete. Enquanto S-07 estiver acordado, O Observador está solto no prédio.\n\n{{Então a culpa é minha.}}"
+},
+"d_soro": {
+"t": "Fórmula — MORFEU",
+"k": "prancheta",
+"x": "SORO MORFEU\nSono profundo e imediato. Reverte o Vigília-9.\n\nCarregar TRÊS ampolas na máquina e acionar.\n\nEstoque:\n· 1 na farmácia (balcão)\n· 1 com o padre Celso, na capela\n· 1 com a Marta. {{Ela não diz onde. Ela sumiu depois do almoxarifado, no subsolo.}}\n\n{{Dormir é a única forma de ele ir embora.}}"
+},
+"d_cela": {
+"t": "Protocolo de observação — S-07",
+"k": "prancheta",
+"x": "Dia 12. O paciente está sentado na cadeira há 31 horas, olhos abertos.\n\nDo outro lado do vidro, O Observador repete a mesma posição. Mãos nos joelhos. Cabeça inclinada.\n\nNão sabemos mais qual dos dois está imitando o outro.\n\n{{Se alguém sentar nesta cadeira por vontade própria, a troca é definitiva.}}"
+},
+"d_padre": {
+"t": "Bilhete do padre Celso",
+"k": "mao",
+"x": "Ele não entra na capela.\n\nNo começo achei que fosse pela cruz. Não é. É porque aqui dentro a gente fecha os olhos para rezar. E ele não suporta ser esquecido.\n\nSe estiver com medo, venha. Respire. Aqui você pode descansar.\n\nSó não durma ainda, filho. Primeiro termine o que veio fazer.\n\nPe. Celso"
+},
+"d_farm": {
+"t": "Controle da farmácia",
+"k": "prancheta",
+"x": "SAÍDAS — AGOSTO\n\nVigília-9 ............ 41 frascos\nCafeína injetável .... 66\nColírio .............. 90\nMORFEU ............... 1 ampola  {{(escondida. Ninguém assina, ninguém pergunta)}}\n\n{{Noventa frascos de colírio. Eles não deixavam os coitados nem piscar.}}"
+},
+"d_gerador": {
+"t": "Partida do gerador",
+"k": "prancheta",
+"x": "PARTIDA MANUAL DO GERADOR\n\n1. Colocar os TRÊS fusíveis na caixa da parede.\n2. Abrir as válvulas de combustível na ordem:\n   VERMELHA — AMARELA — VERDE.\n3. Baixar a alavanca.\n\nATENÇÃO: ao religar, o alarme geral dispara.\n\n{{Ele vem com o barulho.\nAssim que baixar a alavanca, corra para a capela e não olhe para trás.}}"
+},
+"d_lavanderia": {
+"t": "Recado na lavanderia",
+"k": "mao",
+"x": "Valdir,\n\na chave do necrotério fica no gancho perto da saída, embaixo dos lençóis. Para de levar para casa!\n\nE outra coisa: não estende mais lençol aqui no escuro. Ontem eu contei doze pendurados.\n\nUm deles tinha pés."
+},
+"d_almox": {
+"t": "Inventário do almoxarifado",
+"k": "prancheta",
+"x": "Fusível 63A ........ 3 un.\n   1 — sala de segurança (emprestado)\n   1 — aqui, prateleira do meio\n   1 — ~~aqui~~  levaram para o necrotério. Por quê??\n\nColchão ............ faltam 2\nVelas .............. faltam 40\n\n{{Tem um buraco atrás da última prateleira. Dá para ouvir alguém rezando lá dentro.}}"
+},
+"d_marta2": {
+"t": "Última carta de Marta",
+"k": "mao",
+"x": "Eu tirei você da mesa às 03:17. Arrastei você até o quarto 07 e quebrei a parede com um extintor.\n\nA senha da saída muda toda noite. O Varga a escreve onde só quem está acordado consegue ler, e só com a luz ligada:\n\na LUA, no quarto onde você acordou;\na CRUZ, na casa de quem reza;\no RELÓGIO, na sala de quem manda;\no OLHO, na cela de quem é visto.\n\nQuatro números. Nessa ordem.\n\nLeve a ampola. Se você sair daqui acordado, ele sai com você.\n\nMarta"
+},
+"d_necro": {
+"t": "Livro do necrotério",
+"k": "prancheta",
+"x": "Gaveta 01 — S-01\nGaveta 04 — S-04\nGaveta 05 — (roupas de S-05)\nGaveta 06 — (roupas de S-06)\nGaveta 07 — RESERVADA. Data prevista: 14/08/1987\n\n{{Guardei uma coisa sua na 07. Ninguém abre gaveta com o próprio número.}}"
+},
+"d_frio": {
+"t": "Etiqueta sem nome",
+"k": "mao",
+"x": "Contei os corpos três vezes.\n\nSão sete macas cobertas.\n\nTem oito respirando."
+},
+"d_planta": {
+"t": "Planta do pavimento térreo",
+"k": "planta",
+"x": "Entre o centro cirúrgico e o corredor leste há uma área grande sem nome. Alguém circulou de vermelho.",
+"img": "planta"
+}
+},
+"fitas": {
+"fita1": {
+"t": "Fita 1 — Marta, posto de enfermagem",
+"l": [
+[
+"marta",
+"Gravação de quatorze de agosto. Meu nome é Marta Reis. Sou enfermeira da Ala B.",
+0.5
+],
+[
+"marta",
+"O doutor Varga disse que os voluntários iam ficar três dias sem dormir. Faz doze.",
+0.5
+],
+[
+"marta",
+"Eles pararam de falar entre si. Agora todos olham para o mesmo canto do quarto.",
+0.6
+],
+[
+"marta",
+"Ontem eu olhei também.",
+0.9
+],
+[
+"marta",
+"Tinha alguém lá.",
+0.3
+]
+],
+"m": [
+[
+0.8,
+5.62
+],
+[
+6.12,
+11.3
+],
+[
+11.8,
+16.54
+],
+[
+17.14,
+18.88
+],
+[
+19.78,
+20.9
+]
+],
+"d": 21.9
+},
+"fita2": {
+"t": "Fita 2 — Entrevista com S-03",
+"l": [
+[
+"varga",
+"Voluntário três. Cento e quarenta horas. O que você está vendo?",
+0.6
+],
+[
+"tres",
+"Ele é comprido. Tem que dobrar o pescoço para caber no quarto.",
+0.5
+],
+[
+"varga",
+"E o que ele quer?",
+0.7
+],
+[
+"tres",
+"Nada. Ele só olha. Mas, quando a gente olha de volta... ele chega mais perto.",
+0.7
+],
+[
+"varga",
+"Ele está aqui agora?",
+1.1
+],
+[
+"tres",
+"Está atrás do senhor.",
+0.3
+]
+],
+"m": [
+[
+0.8,
+4.61
+],
+[
+5.21,
+9.34
+],
+[
+9.84,
+11.05
+],
+[
+11.75,
+16.63
+],
+[
+17.33,
+18.77
+],
+[
+19.87,
+21.62
+]
+],
+"d": 22.62
+},
+"fita3": {
+"t": "Fita 3 — Centro cirúrgico",
+"l": [
+[
+"varga",
+"Três horas e nove minutos. Paciente sete na mesa. Inicio o procedimento.",
+0.6
+],
+[
+"varga",
+"As luzes estão oscilando. Marta, verifique o... Marta?",
+0.8
+],
+[
+"varga",
+"Não. Não, não. Ele não pode dormir. Acorde. Acorde, sete!",
+0.5
+],
+[
+"varga",
+"Se você dormir, ele desaparece. E eu perco a minha filha de novo.",
+0.3
+]
+],
+"m": [
+[
+0.8,
+5.59
+],
+[
+6.19,
+9.64
+],
+[
+10.44,
+14.03
+],
+[
+14.53,
+18.62
+]
+],
+"d": 19.62
+},
+"fita4": {
+"t": "Fita 4 — Dr. Varga, laboratório",
+"l": [
+[
+"varga",
+"Clara dormiu na terça-feira. E não acordou.",
+0.9
+],
+[
+"varga",
+"Naquela noite, ele estava ao lado da cama. Com a mão no cabelo dela.",
+0.7
+],
+[
+"varga",
+"Eu entendi tarde demais. Ele não mata. Ele guarda.",
+0.7
+],
+[
+"varga",
+"Enquanto o Observador existir, alguma coisa dela ainda existe com ele. Por isso o sete não pode dormir. Nunca mais.",
+0.3
+]
+],
+"m": [
+[
+0.8,
+3.58
+],
+[
+4.48,
+8.61
+],
+[
+9.31,
+12.71
+],
+[
+13.41,
+20.81
+]
+],
+"d": 21.81
+},
+"fita5": {
+"t": "Fita 5 — Marta, última gravação",
+"l": [
+[
+"marta",
+"Se você encontrou esta fita, então ele ainda está solto.",
+0.5
+],
+[
+"marta",
+"Você não é culpado. Você só está acordado há tempo demais.",
+0.6
+],
+[
+"marta",
+"Junte as três ampolas. Leve até a máquina do laboratório. O soro faz você dormir.",
+0.5
+],
+[
+"marta",
+"Quando os seus olhos fecharem, não vai sobrar ninguém para olhar para ele.",
+0.9
+],
+[
+"marta",
+"Boa noite, sete.",
+0.3
+]
+],
+"m": [
+[
+0.8,
+4.18
+],
+[
+4.68,
+8.33
+],
+[
+8.93,
+13.7
+],
+[
+14.2,
+18.25
+],
+[
+19.15,
+20.59
+]
+],
+"d": 21.59
+},
+"telefone": {
+"t": "",
+"l": [
+[
+"sussurro",
+"Sete.",
+1.0
+],
+[
+"sussurro",
+"Você está acordado?",
+1.2
+],
+[
+"sussurro",
+"Então eu também estou.",
+0.3
+]
+],
+"m": [
+[
+0.8,
+1.71
+],
+[
+2.71,
+4.74
+],
+[
+5.94,
+8.35
+]
+],
+"d": 9.0
+},
+"pa": {
+"t": "",
+"l": [
+[
+"pa",
+"Atenção. Paciente fora do leito. Ala B.",
+0.8
+],
+[
+"pa",
+"Atenção. Paciente fora do leito.",
+0.3
+]
+],
+"m": [
+[
+0.8,
+3.42
+],
+[
+4.22,
+6.44
+]
+],
+"d": 9.29
+},
+"clara": {
+"t": "",
+"l": [
+[
+"clara",
+"Moço... você está com sono?",
+0.3
+]
+],
+"m": [
+[
+0.8,
+2.57
+]
+],
+"d": 5.22
+}
+},
+"obj": {
+"luz": "Encontre algo que ilumine",
+"sair07": "Saia do quarto 07",
+"posto": "Procure ajuda no posto de enfermagem",
+"chave": "Encontre a chave da Ala B no banheiro",
+"fogo": "Destranque a porta corta-fogo da Ala B",
+"saida": "Encontre a saída principal",
+"tel": "Atenda o telefone",
+"esconda": "ESCONDA-SE",
+"arm": "Abra o armário de chaves atrás do balcão",
+"seg": "Vá até a sala de segurança",
+"cc": "Entre no centro cirúrgico com o cartão",
+"volante": "Descubra como abrir a \"autoclave 2\"",
+"volante2": "Use o volante na autoclave da esterilização",
+"lab": "Descubra a verdade no laboratório",
+"sub": "Desça ao subsolo e religue a energia",
+"fus": "Encontre 3 fusíveis para o gerador",
+"gerador": "Ligue o gerador",
+"corra": "CORRA PARA A CAPELA",
+"senha": "Descubra a senha de 4 números da saída",
+"senha2": "Digite a senha no teclado da recepção",
+"rua": "Saia do hospital",
+"soro": "Opcional: 3 ampolas de MORFEU para a máquina do laboratório",
+"soro2": "Opcional: use a máquina do laboratório"
+},
+"finais": {
+"fuga": {
+"n": "Final A",
+"t": "A FUGA",
+"x": [
+"Você caminhou até o sol nascer.",
+"Ninguém na estrada perguntou por que você não piscava.",
+"Já faz onze noites. Você ainda não dormiu.",
+"E, no canto do quarto, alguém também não."
+]
+},
+"sono": {
+"n": "Final B",
+"t": "O ÚLTIMO SONO",
+"x": [
+"Pela primeira vez em doze dias, seus olhos se fecharam.",
+"Não havia mais ninguém acordado no Hospital Santa Helena.",
+"Às 03:18, todos os relógios voltaram a andar.",
+"Boa noite, Sete."
+]
+},
+"observador": {
+"n": "Final C",
+"t": "O NOVO OBSERVADOR",
+"x": [
+"Você se sentou. O homem alto, enfim, fechou os olhos.",
+"Alguém precisa ficar acordado.",
+"Admissão: 15/08/1987. Paciente S-08.",
+"Ele está olhando para você."
+]
+}
+},
+"caps": [
+[
+"CAPÍTULO 1",
+"O DESPERTAR"
+],
+[
+"CAPÍTULO 2",
+"OS CORREDORES"
+],
+[
+"CAPÍTULO 3",
+"O SEGREDO"
+],
+[
+"CAPÍTULO 4",
+"A PERSEGUIÇÃO"
+],
+[
+"CAPÍTULO 5",
+"A ÚLTIMA NOITE"
+]
+]
+}

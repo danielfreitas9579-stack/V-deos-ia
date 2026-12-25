@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>olhar</title><style>html,body{margin:0;background:#000;height:100%}canvas{width:100vw;height:100vh;display:block}</style><canvas id="c"></canvas>
+<script type="module">
+import { initGL } from '../../js/gl.js'; import { World, loadBlob } from '../../js/world.js'; import { Renderer, FX, QUALITY } from '../../js/render.js'; import { m4, v3, yawPitch } from '../../js/mat.js';
+const Q = new URLSearchParams(location.search); const c = document.getElementById('c');
+window.go = async () => {
+  const gl = initGL(c); const meta = await (await fetch('../../assets/data/world.json')).json(); const raw = await loadBlob('../../assets/data/world.bin.gz'); const w = new World(meta, raw); const R = new Renderer(c, w, Q.get('q') || 'media'); if (Q.get('s')) { R.scale = +Q.get('s'); } await R.load('../../assets/');
+  window.R = R; window.W = w; const fx = new FX();
+  window.shot = (o) => { // o: p, yaw, pitch, fl, pow, sky, em, exp, fov
+    const cam = { p: o.p, yaw: o.yaw, pitch: o.pitch || 0, fov: (o.fov || 70) * Math.PI / 180, room: w.roomAt(o.p[0], o.p[2]) }; const B = yawPitch(cam.yaw, cam.pitch); const fp = v3.add(o.p, v3.add(v3.mul(B.x, .16), v3.mul(B.y, -.20)));
+    const L = { sky: v3.mul([.62, .78, 1.0], o.sky ?? .30), pow: v3.mul([.95, 1, .92], o.pow ?? 0), em: v3.mul([1, 1, 1], o.em ?? 1) }; for (const k of w.ids) { w.rooms[k].k = { sky: 1, pow: (o.pow ?? 0) > 0 ? 1 : 0, em: (w.rooms[k].y < -1 ? 1.9 : 1) * ({ corrS: .6, ante: .65, cir: .75, nec: 1.6, frio: 1.8 }[k] ?? 1) }; }
+    const dyn = []; for (const d of w.doorsDef) { for (let i = 0; i < (d.two ? 2 : 1); i++) { const op = (o.doors ?? d.open ?? 0) ; const m = m4.id(); m4.translate(m, d.pos); m4.rotY(m, d.ry); m4.translate(m, [(i ? .5 : -.5) * d.w, 0, 0]); m4.rotY(m, (i ? 1 : -1) * -op * 1.75 * (d.sg || 1)); const q = w.roomAt(d.pos[0], d.pos[2]); dyn.push({ model: 'p_' + d.id + '_' + i, m, q, ac: w.ambient(d.pos[0], d.pos[1] + 1.2, d.pos[2], L, new Float32Array(18), q).slice(), r: 2.6 }); } }
+    const S = { cam, L, exposure: o.exp ?? 2.2, fog: [o.fogd ?? .02, cam.room.y + .4, .8, o.sc ?? .0022], fogC: [.010, .014, .018], bounce: { p: v3.mad(fp, B.f, 2.2), n: v3.mul(B.f, -1), c: o.fl === 0 ? [0, 0, 0] : [.09, .085, .07] }, pl: [], flash: { p: fp, d: B.f, x: B.x, y: B.y, on: o.fl !== 0, c: [4.4, 4.05, 3.4].map(v => v * (o.fk ?? 1)), tan: Math.tan(.52), near: 0 }, dyn, skin: [], tanks: [], screens: [], ripples: new Float32Array(16), fx, shaft: o.shaft ?? .10, sky: { moon: w.moon.S, k: 1, flash: 0, dawn: o.dawn || 0, out: cam.room.id === 'ext' }, post: { fear: 0, dmg: 0, lid: 0, stat: 0, grain: 1, vig: .85, ca: .6, gain: 1, fade: [0, 0, 0, 0] }, show: g => g !== 'sim' || o.sim, doorOpen: () => true };
+    const t0 = performance.now(); R.frame(S, 1 / 60); gl.finish(); const px = new Uint8Array(4); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return { ms: performance.now() - t0, ...R.stats, err: gl.getError(), vis: [...R.vis.keys()].map(q => q.id).join() };
+  }; return 'pronto';
+};
+</script>
