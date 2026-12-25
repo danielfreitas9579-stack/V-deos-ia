@@ -52,10 +52,12 @@ export class World {
       if (doors) for (const d of doors) for (const b of d.boxes) if (b.on) boxFix(b, x, z, r, fix); if (!mv) break; } p[0] = x; p[1] = z; return hit;
   }
   // raio 2D na altura y: devolve distância livre (paredes, móveis altos e portas)
-  ray(x, z, dx, dz, max, y, doors, see) {
-    let best = max; const G = this.G; let seen = this._seen ??= new Set(); seen.clear(); const n = Math.ceil(max / (G.s * .5)); for (let i = 0; i <= n; i++) { const t = i * G.s * .5; if (t - G.s > best) break; for (const o of this.cell(x + dx * t, z + dz * t)) { if (seen.has(o)) continue; seen.add(o); if (o.y0 > y || o.y1 < y) continue; if (o.a) { if (see && o.g0 !== undefined && y > o.g0 && y < o.g1) continue; const h = segHit(x, z, dx, dz, o.a[0], o.a[1], o.b[0], o.b[1]); if (h >= 0 && h < best) best = h; } else if (o.on) { const h = boxHit(o, x, z, dx, dz); if (h >= 0 && h < best) best = h; } } }
+  ray(x, z, dx, dz, max, y, doors, see, walls) {
+    let best = max; const G = this.G; let seen = this._seen ??= new Set(); seen.clear(); const n = Math.ceil(max / (G.s * .5)); for (let i = 0; i <= n; i++) { const t = i * G.s * .5; if (t - G.s > best) break; for (const o of this.cell(x + dx * t, z + dz * t)) { if (seen.has(o)) continue; seen.add(o); if (o.y0 > y || o.y1 < y) continue; if (o.a) { if (see && o.g0 !== undefined && y > o.g0 && y < o.g1) continue; const h = segHit(x, z, dx, dz, o.a[0], o.a[1], o.b[0], o.b[1]); if (h >= 0 && h < best) best = h; } else if (o.on && !walls) { const h = boxHit(o, x, z, dx, dz); if (h >= 0 && h < best) best = h; } } }
     if (doors) for (const d of doors) for (const b of d.boxes) if (b.on && b.y0 <= y && b.y1 >= y) { const h = boxHit(b, x, z, dx, dz); if (h >= 0 && h < best) best = h; } return best;
   }
+  // só paredes e portas (para alcançar objetos sobre móveis)
+  clear(a, b, y, doors) { const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz); return l < .05 || this.ray(a[0], a[1], dx / l, dz / l, l, y, doors, true, true) >= l - .12; }
   los(a, b, y, doors) { const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz); return l < .05 || this.ray(a[0], a[1], dx / l, dz / l, l, y, doors, true) >= l - .02; }
   // --------- luz ambiente em um ponto: cubo de 6 direções já misturado pelas intensidades da sala
   ambient(x, y, z, L, out = new Float32Array(18), q) {

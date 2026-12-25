@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>A Última Noite</title>
+<meta name="claude:search" content="A Última Noite: jogo de terror 3D em primeira pessoa, em português. Você acorda sem memória no Hospital Santa Helena, sem energia, e precisa escapar do Observador. Cinco capítulos, quebra-cabeças, inventário, esconderijos, documentos, fitas e três finais. Joystick e botões de toque no celular; teclado e mouse no PC.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#050607">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preload" href="assets/font/titulo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/jogo.css">
+</head>
+<body>
+<canvas id="tela" aria-label="Cena do jogo"></canvas>
+<div id="fresta" aria-hidden="true"></div>
+<div id="toque" aria-hidden="true"></div>
+<div id="hud" hidden>
+  <div id="estado">
+    <div class="med" id="m-vida" aria-label="Vida"><svg viewBox="0 0 24 24"><path d="M12 20.5C5.2 15.6 2.6 12 2.6 8.4 2.6 5.6 4.7 3.6 7.3 3.6c1.9 0 3.6 1 4.7 2.8 1.1-1.8 2.8-2.8 4.7-2.8 2.6 0 4.7 2 4.7 4.8 0 3.6-2.6 7.2-9.4 12.1z"/></svg><i><b></b></i></div>
+    <div class="med" id="m-bat" aria-label="Bateria"><svg viewBox="0 0 24 24"><path d="M3 7h15v10H3zM18 10h3v4h-3z"/></svg><i><b></b></i><span id="n-pilha"></span></div>
+    <div class="med" id="m-fol" aria-label="Fôlego"><i><b></b></i></div>
+  </div>
+  <div id="objetivo"><small>Objetivo</small><p></p></div>
+  <div id="mira"><i></i></div>
+  <div id="ponto"></div>
+  <div id="dica"><kbd>E</kbd><span></span></div>
+  <div id="aviso"></div>
+  <div id="legenda"></div>
+  <div id="alerta"></div>
+  <div id="salvo"><svg viewBox="0 0 48 24"><path d="M2 12C10 2 38 2 46 12 38 22 10 22 2 12z"/><circle cx="24" cy="12" r="5"/></svg><span>Ponto salvo</span></div>
+  <div id="ctl">
+    <div id="joy"><div id="knob"></div></div>
+    <button id="b-correr" class="tb" aria-label="Correr"><svg viewBox="0 0 24 24"><circle cx="15" cy="4.4" r="2.1"/><path d="M5 11l4-3.4 4 .8 2 3.6 3.6 1M13 8.4l-2.4 5.2 3.4 3-1 5M10.6 13.6L8.6 17l-4.4.6"/></svg><span>Correr</span></button>
+    <button id="b-agachar" class="tb" aria-label="Agachar"><svg viewBox="0 0 24 24"><circle cx="14.4" cy="7.4" r="2.1"/><path d="M6 13.4l4.4-3.2 3.2 1.2 2 3M10.4 10.2l-1.2 5 4.6 1.4-.8 4M9.2 15.2L5 17.4l1.6 3"/></svg><span>Agachar</span></button>
+    <button id="b-luz" class="tb" aria-label="Lanterna"><svg viewBox="0 0 24 24"><path d="M3 9.4h8.4L15 6.6v10.8l-3.6-2.8H3zM17.6 8.4l3-1.8M18.2 12H22M17.6 15.6l3 1.8"/></svg><span>Lanterna</span></button>
+    <button id="b-agir" class="tb grande" aria-label="Interagir"><svg viewBox="0 0 24 24"><path d="M8 13V5.6a1.5 1.5 0 013 0V11m0-1.6a1.5 1.5 0 013 0V11m0-.8a1.5 1.5 0 013 0V12m0-.6a1.4 1.4 0 012.8 0V15c0 4-2.4 6.4-6 6.4-3 0-4.4-1.2-5.8-3.6l-2.8-4.6c-.8-1.4 1-2.6 2-1.4L8 13.6"/></svg><span>Agir</span></button>
+    <button id="b-kit" class="tb" aria-label="Usar kit médico" hidden><svg viewBox="0 0 24 24"><path d="M3.5 7.5h17v12h-17zM9 7.5V5h6v2.5M12 10.4v6.2M8.9 13.5h6.2"/></svg><span>Curar</span></button>
+    <button id="b-inv" class="tb mini" aria-label="Inventário"><svg viewBox="0 0 24 24"><path d="M5 9h14v11H5zM8.5 9V6.6a3.5 3.5 0 017 0V9M5 13h14M10.4 13v2.4h3.2V13"/></svg></button>
+    <button id="b-pausa" class="tb mini" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M8.5 5v14M15.5 5v14"/></svg></button>
+  </div>
+</div>
+<div id="cap" aria-live="polite"><small></small><h2></h2></div>
+<div id="cine" aria-hidden="true"></div>
+<div id="fim" hidden></div>
+<div id="jan" hidden role="dialog" aria-modal="true"></div>
+<div id="morte" hidden><h2></h2><p></p><div class="bts"><button class="bt" data-a="voltar">Voltar ao último ponto salvo</button><button class="bt fraco" data-a="menu">Menu principal</button></div></div>
+<div id="titulo" hidden>
+  <div class="marca"><p class="sobre">Hospital Santa Helena, 14 de agosto de 1987</p><h1><span>A Última</span> <span>N<i class="olho"><b></b></i>ite</span></h1></div>
+  <nav></nav>
+  <p class="rodape"></p>
+</div>
+<div id="carga"><div class="marca"><h1><span>A Última</span> <span>N<i class="olho"><b></b></i>ite</span></h1></div><div class="barra"><b></b></div><p id="c-msg">Carregando o hospital</p></div>
+<div id="gira">Vire o celular na horizontal para enxergar melhor.</div>
+<noscript><p style="color:#ccc;padding:2em">Este jogo precisa de JavaScript ligado.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

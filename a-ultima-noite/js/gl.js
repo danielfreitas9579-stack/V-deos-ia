@@ -2,7 +2,7 @@
 export let gl = null;
 export function initGL(canvas) {
   gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: false, desynchronized: false });
-  if (!gl) throw new Error('Este aparelho não oferece WebGL2.'); gl.getExtension('EXT_color_buffer_float'); return gl;
+  if (!gl) throw new Error('webgl'); gl.getExtension('EXT_color_buffer_float'); return gl;
 }
 const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2DArray; precision highp sampler2DShadow;
