@@ -1,4 +1,4 @@
-"""Junta geometria + luz calculada em assets/data (world.json, world.bin.gz) e lightmaps em assets/tex."""
+"""Junta geometria + luz calculada em assets/data (world.json, world.txt) e lightmaps em assets/tex."""
 import json, os, sys, gzip
 import numpy as np
 from PIL import Image
@@ -41,7 +41,7 @@ d8 = lambda a: (np.diff(a.astype(np.int16), axis=0, prepend=0) & 255).astype(np.
 narch = max(c['v'][0] + c['v'][1] for c in g['chunks'] if c['kind'] == 'arch')
 add('pos', d16(pos)); add('nrm', d8(nrm)); add('uv', d16(uv)); add('uv2', d16(uv2[:narch])); add('mat', d8(mat)); add('tint', d8(tint)); add('light', d8(li))
 di = np.diff(idx.astype(np.int64).reshape(-1, 3), axis=0, prepend=np.zeros((1, 3), np.int64)); zz = ((di << 1) ^ (di >> 63)).astype(np.uint32).T.reshape(-1); add('idx', np.concatenate([((zz >> s) & 255).astype(np.uint8) for s in (0, 8, 16)])); add('probes', probes)
-raw = b''.join(out); gz = gzip.compress(raw, 9); open(f'{A}/data/world.bin.gz', 'wb').write(gz)
+raw = b''.join(out); gz = gzip.compress(raw, 9); open(f'{A}/data/world.txt', 'w').write(__import__('base64').b64encode(gz).decode())
 meta = {k: g[k] for k in ('rooms', 'open', 'doors', 'windows', 'segs', 'cols', 'glows', 'marks', 'waters', 'moon', 'probes', 'mats', 'chunks', 'models')}; meta.update(size=SZ, dens=g['dens'], n=n, narch=narch, ni=len(idx), sec=sec, rl=[R4, R2])
 json.dump(meta, open(f'{A}/data/world.json', 'w'), separators=(',', ':'), ensure_ascii=False); print('bin', len(raw) // 1024, '->', len(gz) // 1024, 'KB json', os.path.getsize(f'{A}/data/world.json') // 1024, 'KB', 'sondas ruins', int(bad.sum()))
 for nm, m in (('lm sky', lm[..., 0]), ('power', lm[..., 1]), ('emR', lm[..., 2])): v = m[m > 0]; print(nm, 'p50 %.4f p90 %.4f p99 %.3f max %.2f' % tuple(np.percentile(v, [50, 90, 99, 100])))

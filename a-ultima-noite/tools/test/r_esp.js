@@ -1,0 +1,3 @@
+import { robo } from './robo.js'; import fs from 'fs';
+export default async ({ p, foto, ev }) => { await ev(robo); const sv = JSON.parse(fs.readFileSync(`${process.env.SP}/save_c4.json`)); await p.evaluate(async sv => { B.I = (await import('/js/input.js')).I; B.g = jogo; jogo.unlock(); jogo.loadSave(sv); jogo.god = true; B.espera(1); }, sv);
+  for (const z of [-4.6, -5.3, -3.8]) { await ev(z => { const P = jogo.player; jogo.mon.off(); delete jogo.flags.espelho; P.lookAt = null; P.frozen = 0; P.place(25, z, -Math.PI / 2); P.light = true; P.bat = 100; jogo.story.mirror(); B.espera(1.75); }, z); await foto('e' + z); await ev(() => B.espera(3)); } };

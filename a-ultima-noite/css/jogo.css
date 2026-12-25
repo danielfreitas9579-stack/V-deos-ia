@@ -83,3 +83,6 @@ button:focus-visible, input:focus-visible, .cel:focus-visible { outline: 2px sol
 @media (max-height: 430px) { body { font-size: 17px; } .cx h2 { font-size: 22px; } .cel { min-height: 88px; } .cel svg { width: 34px; height: 34px; } #titulo nav { grid-template-columns: auto auto; justify-content: start; column-gap: 34px; } #titulo nav button { min-height: 42px; } .cx > .corpo { padding: 10px 14px 12px; } .tecl { padding: 9px; gap: 6px; } .tecl output { height: 42px; font-size: 26px; line-height: 38px; } .tecl button { height: 41px; } .enig { gap: 8px; } }
 @media (prefers-reduced-motion: reduce) { .olho b, .olho::after, #alerta.on { animation: none; } }
 #jan.limpo { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 0; }
+#titulo { z-index: 3; } #morte { z-index: 4; } #jan { z-index: 5; } #carga { z-index: 9; } #gira { z-index: 10; }
+body:has(#jan:not([hidden])) #titulo > * { opacity: .12; }
+@media (orientation: portrait) { #gira { top: calc(136px + var(--st)); } }
