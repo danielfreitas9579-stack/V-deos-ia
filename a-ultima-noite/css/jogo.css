@@ -86,3 +86,6 @@ button:focus-visible, input:focus-visible, .cel:focus-visible { outline: 2px sol
 #titulo { z-index: 3; } #morte { z-index: 4; } #jan { z-index: 5; } #carga { z-index: 9; } #gira { z-index: 10; }
 body:has(#jan:not([hidden])) #titulo > * { opacity: .12; }
 @media (orientation: portrait) { #gira { top: calc(136px + var(--st)); } }
+body:has(#jan.limpo:not([hidden])) :is(#ctl, #objetivo, #legenda, #dica, #aviso, #mira, #ponto) { visibility: hidden; }
+.rxb { position: absolute; right: calc(18px + var(--sr)); bottom: calc(16px + var(--sb)); display: flex; flex-direction: column; gap: 10px; align-items: flex-end; max-width: 26vw; text-align: right; }
+@media (orientation: portrait) { .rxb { left: 0; right: 0; max-width: none; align-items: center; text-align: center; } }

@@ -1,0 +1,6 @@
+// Uma partida só, do primeiro quarto até um dos três finais, sem recarregar nem pular nada. FIM=fuga|sono|observador
+import a from './r_historia.js'; import b from './r_historia2.js';
+export default async o => { const { p, foto, ev } = o, F = process.env.FIM; process.env.SEGUIR = '1'; await ev(() => localStorage.removeItem('a-ultima-noite/finais')); await a(o); for (const x of ['c4', 'c4b', 'c5']) { process.env.PARTE = x; await ev(() => { if (jogo.state === 'jogo') jogo.god = true; }); await b(o); }
+  if (F === 'observador') { await p.evaluate(async () => { const x = document.querySelector('#jan button'); jogo.story.fim || console.log('LOG escolha: ' + [...document.querySelectorAll('#jan button')].map(b => b.textContent).join(' | ')); }); }
+  else { const L = p.locator('#jan button', { hasText: F === 'sono' ? 'Tomar o soro' : 'Abrir a porta' }); console.log('botão de escolha:', await L.count()); await L.first().tap(); await p.waitForTimeout(200); }
+  for (let t = 0; t < 45 && await ev(() => jogo.state !== 'final'); t++) await ev(() => B.espera(1)); console.log('RESULTADO', F, await ev(() => jogo.state + ' ' + localStorage.getItem('a-ultima-noite/finais') + ' tempo de jogo ' + Math.round(jogo.played) + 's, avisos ' + JSON.stringify(B.log))); };
